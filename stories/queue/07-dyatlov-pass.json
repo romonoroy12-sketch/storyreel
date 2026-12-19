@@ -1,0 +1,75 @@
+{
+ "title": "Nine Hikers, One Torn Tent",
+ "theme": "horror",
+ "beats": [
+  {
+   "text": "February 1959. Nine hikers set out into the Ural Mountains. None of them came back.",
+   "card": {
+    "kind": "title",
+    "text": "Ural Mountains, 1959",
+    "sub": "Dyatlov Pass",
+    "tag": "Case file"
+   }
+  },
+  {
+   "text": "Searchers found their tent torn open from the inside. Boots and coats were still in it.",
+   "card": {
+    "kind": "stat",
+    "text": "9",
+    "sub": "hikers lost",
+    "tag": ""
+   }
+  },
+  {
+   "text": "Footprints led away into the snow. Some of the hikers had only socks on.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "The 1959 investigation blamed a natural force too strong to resist. Then the case was closed.",
+   "card": {
+    "kind": "quote",
+    "text": "A compelling natural force",
+    "sub": "Soviet investigators, 1959",
+    "tag": ""
+   }
+  },
+  {
+   "text": "Theories range from an avalanche to fierce winds. Researchers still disagree.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "The pass now carries the group's name, and the questions have never gone away.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "Follow for more true mysteries.",
+   "card": {
+    "kind": "none"
+   }
+  }
+ ],
+ "caption": "Nine hikers. A tent cut open from the inside.\nThe Dyatlov Pass case has puzzled people since 1959, and researchers still disagree on the cause.\nWhat is your theory?",
+ "hashtags": [
+  "dyatlovpass",
+  "unsolvedmysteries",
+  "truestories",
+  "scarystories",
+  "horrorstories",
+  "darkhistory",
+  "coldcase",
+  "storytime",
+  "reels"
+ ],
+ "yt_title": "Dyatlov Pass: Nine Hikers and a Torn Tent",
+ "yt_description": "In 1959 nine hikers died in the Ural Mountains. The cause is still debated.",
+ "sources": [
+  "Search: Dyatlov Pass incident 1959",
+  "Search: Dyatlov Pass 2021 avalanche study"
+ ]
+}

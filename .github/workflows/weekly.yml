@@ -25,7 +25,7 @@ jobs:
         run: |
           [ -n "$APIFY_TOKEN" ] && python -m storyreel research || echo "no APIFY_TOKEN, skipping research"
           [ -n "$IG_ACCESS_TOKEN" ] && python -m storyreel learn || echo "no IG token, skipping learn"
-          python -m storyreel plan
+          [ -n "$ANTHROPIC_API_KEY" ] && python -m storyreel plan || echo "no ANTHROPIC_API_KEY, skipping plan (using stories/queue/)"
       - run: |
           git config user.name "storyreel-bot"; git config user.email "bot@users.noreply.github.com"
           git add data/ && (git commit -m "weekly research, learnings, plan" && git push) || true

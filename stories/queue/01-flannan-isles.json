@@ -1,0 +1,78 @@
+{
+ "title": "The Lighthouse With No Keepers",
+ "theme": "horror",
+ "beats": [
+  {
+   "text": "December 1900. A supply ship reached a remote Scottish lighthouse, and nobody came out to greet it.",
+   "card": {
+    "kind": "title",
+    "text": "Flannan Isles, 1900",
+    "sub": "Three keepers. One empty lighthouse.",
+    "tag": "Case file"
+   }
+  },
+  {
+   "text": "Three keepers should have been inside. The door was shut. The beds were unmade, and no one answered.",
+   "card": {
+    "kind": "stat",
+    "text": "3",
+    "sub": "keepers, never found",
+    "tag": ""
+   }
+  },
+  {
+   "text": "Reportedly, the logbook told of a violent storm. Yet other accounts say the sea had been calm.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "The lamps were cleaned and ready. One coat was still hanging inside. The men had simply gone.",
+   "card": {
+    "kind": "quote",
+    "text": "The men had simply gone.",
+    "sub": "Story told about the case",
+    "tag": ""
+   }
+  },
+  {
+   "text": "The official finding blamed a giant wave at the landing. But no bodies were ever found.",
+   "card": {
+    "kind": "title",
+    "text": "Never found",
+    "sub": "Official finding: a freak wave",
+    "tag": "Verdict"
+   }
+  },
+  {
+   "text": "Some say a wave. Others whisper something stranger. The sea keeps its secrets.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "Follow for more true mysteries.",
+   "card": {
+    "kind": "none"
+   }
+  }
+ ],
+ "caption": "Three lighthouse keepers vanished in 1900 and no one has ever explained it.\nThe official finding blamed a freak wave, but the legend grew far beyond it.\nWave or something stranger? Tell me below.",
+ "hashtags": [
+  "flannanisles",
+  "truestories",
+  "unsolvedmysteries",
+  "scarystories",
+  "horrorstories",
+  "darkhistory",
+  "lighthouse",
+  "reels",
+  "storytime"
+ ],
+ "yt_title": "3 Keepers Vanished From a Lighthouse in 1900",
+ "yt_description": "In December 1900 three lighthouse keepers vanished from the Flannan Isles in Scotland. The official finding blamed a freak wave.",
+ "sources": [
+  "Search: Flannan Isles lighthouse 1900 disappearance",
+  "Search: Northern Lighthouse Board Flannan Isles"
+ ]
+}

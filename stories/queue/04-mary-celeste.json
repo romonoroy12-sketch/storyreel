@@ -1,0 +1,75 @@
+{
+ "title": "The Ship With No One On Board",
+ "theme": "horror",
+ "beats": [
+  {
+   "text": "December 1872. A ship was found drifting in the Atlantic, with its sails up and no one on deck.",
+   "card": {
+    "kind": "title",
+    "text": "Mary Celeste, 1872",
+    "sub": "Atlantic Ocean",
+    "tag": "Case file"
+   }
+  },
+  {
+   "text": "The crew of another ship went aboard. The cargo was untouched, and there was food and water.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "The captain had sailed with his wife and young daughter. Ten people in all were gone.",
+   "card": {
+    "kind": "stat",
+    "text": "10",
+    "sub": "people aboard, all missing",
+    "tag": ""
+   }
+  },
+  {
+   "text": "The lifeboat was missing. So were the ship's papers. There was no sign of a fight.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "Theories followed: pirates, a sea monster, a mutiny. None were ever proved.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "One popular idea is that fear of an explosion made them leave. No one truly knows.",
+   "card": {
+    "kind": "title",
+    "text": "Still unsolved",
+    "sub": "One theory: fear of an explosion",
+    "tag": "Theory"
+   }
+  },
+  {
+   "text": "Follow for more sea mysteries.",
+   "card": {
+    "kind": "none"
+   }
+  }
+ ],
+ "caption": "A ship found sailing with no one aboard. Ten people, never seen again.\nThe Mary Celeste is one of the most famous sea mysteries in history.\nWhat is your theory?",
+ "hashtags": [
+  "maryceleste",
+  "shipwreck",
+  "seamysteries",
+  "unsolvedmysteries",
+  "truestories",
+  "scarystories",
+  "darkhistory",
+  "horrorstories",
+  "reels"
+ ],
+ "yt_title": "The Mary Celeste: A Ship With No One Aboard",
+ "yt_description": "In 1872 the Mary Celeste was found drifting with no one aboard. What happened to the crew is still unexplained.",
+ "sources": [
+  "Search: Mary Celeste 1872 Dei Gratia",
+  "Search: Mary Celeste mystery theories"
+ ]
+}

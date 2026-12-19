@@ -35,21 +35,38 @@ def cmd_make(a):
     print(pipeline.make(story, provider=a.tts, scale=a.scale))
 
 
+def _next_written_story():
+    """Pre-written stories (stories/queue/*.json), taken in filename order. No API key needed."""
+    done = {p.get("file") for p in _posted()}
+    qdir = Path(__file__).resolve().parent.parent / "stories" / "queue"
+    for f in sorted(qdir.glob("*.json")):
+        if f.name not in done:
+            return f
+    return None
+
+
 def cmd_daily(a):
-    item = plan.next_item()
-    if not item:
-        print("queue empty; planning a new week")
-        plan.make_week()
+    item, story_file = None, _next_written_story()
+    if story_file:
+        story = json.loads(story_file.read_text())
+        item = dict(id=story_file.stem, category=story.get("theme", "horror"))
+    elif os.environ.get("ANTHROPIC_API_KEY"):
         item = plan.next_item()
-    story = scriptgen.generate(item["logline"], item["category"])
+        if not item:
+            print("queue empty; planning a new week")
+            plan.make_week()
+            item = plan.next_item()
+        story = scriptgen.generate(item["logline"], item["category"])
+    else:
+        raise SystemExit("No unposted story in stories/queue/ and no ANTHROPIC_API_KEY. Add more story files.")
     video = pipeline.make(story, provider=a.tts)
     caption = (video.parent / "caption.txt").read_text()
     if a.dry_run:
         print("dry run, not publishing:", video)
         return
     _wait_until(a.at, a.tz)
-    rec = dict(id=item["id"], title=story["title"], category=item["category"], hook=story["beats"][0]["text"],
-               time=datetime.now(ZoneInfo(a.tz)).isoformat(timespec="minutes"))
+    rec = dict(id=item["id"], file=story_file.name if story_file else None, title=story["title"], category=item["category"],
+               hook=story["beats"][0]["text"], time=datetime.now(ZoneInfo(a.tz)).isoformat(timespec="minutes"))
     if os.environ.get("IG_ACCESS_TOKEN"):
         rec["ig_media_id"] = publish.instagram_reel(video, caption)
     if os.environ.get("YT_REFRESH_TOKEN") and not a.no_youtube:
@@ -58,7 +75,8 @@ def cmd_daily(a):
     posted.append(rec)
     DATA.mkdir(exist_ok=True)
     (DATA / "posted.json").write_text(json.dumps(posted, indent=1))
-    plan.mark(item["id"], "posted")
+    if not story_file:
+        plan.mark(item["id"], "posted")
     print("posted", rec)
 
 

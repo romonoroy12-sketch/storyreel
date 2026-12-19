@@ -51,7 +51,17 @@ def _edge(text, wav_path):
                 words.append(dict(w=ch["text"], start=s, end=s + ch["duration"] / 1e7))
         return bytes(buf), words
 
-    data, words = asyncio.run(run())
+    last = None
+    for attempt in range(4):
+        try:
+            data, words = asyncio.run(run())
+            break
+        except Exception as e:  # cloud IPs are sometimes throttled; retry
+            last = e
+            import time
+            time.sleep(5 * (attempt + 1))
+    else:
+        raise RuntimeError(f"edge-tts failed after retries: {last}")
     if not words:
         raise RuntimeError("edge-tts returned no word boundaries; upgrade edge-tts (pip install -U edge-tts)")
     with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as f:

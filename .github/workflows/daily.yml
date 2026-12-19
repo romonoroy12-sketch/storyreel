@@ -2,7 +2,7 @@ name: daily-reel
 
 on:
   schedule:
-    - cron: "40 12 * * *"   # 18:10 IST; the job waits until exactly 19:00 IST to publish
+    - cron: "50 12 * * *"   # 18:20 IST; the job waits until 19:00 IST to publish
   workflow_dispatch:
     inputs:
       dry_run:

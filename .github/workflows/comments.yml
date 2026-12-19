@@ -21,6 +21,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
+          [ -z "$ANTHROPIC_API_KEY" ] && { echo "no ANTHROPIC_API_KEY, skipping"; exit 0; }
           if [ "${{ vars.REPLY_MODE }}" = "auto" ]; then python -m storyreel comments --auto; else python -m storyreel comments; fi
       - run: |
           git config user.name "storyreel-bot"; git config user.email "bot@users.noreply.github.com"

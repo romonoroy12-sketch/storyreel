@@ -1,0 +1,78 @@
+{
+ "title": "The Man Who Stopped a War",
+ "theme": "untold",
+ "beats": [
+  {
+   "text": "September 26, 1983. A Soviet computer said America had just launched nuclear missiles.",
+   "card": {
+    "kind": "title",
+    "text": "Moscow, 1983",
+    "sub": "One screen. One decision.",
+    "tag": "Untold"
+   }
+  },
+  {
+   "text": "One officer was on duty at the early warning centre. His name was Stanislav Petrov.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "The screen showed five missiles coming. His orders said to report it, and that could have started a war.",
+   "card": {
+    "kind": "stat",
+    "text": "5",
+    "sub": "missiles on his screen",
+    "tag": ""
+   }
+  },
+  {
+   "text": "But something felt wrong. Why would America launch only five? He had only minutes to decide.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "He called it a false alarm. Later, the error was traced to sunlight reflecting off clouds.",
+   "card": {
+    "kind": "title",
+    "text": "Sunlight on clouds",
+    "sub": "The satellite system was fooled",
+    "tag": "The cause"
+   }
+  },
+  {
+   "text": "Nothing was launched. For years, almost no one knew what he had done.",
+   "card": {
+    "kind": "stat",
+    "text": "0",
+    "sub": "missiles launched",
+    "tag": ""
+   }
+  },
+  {
+   "text": "One calm decision may have saved millions. Follow for more untold stories.",
+   "card": {
+    "kind": "none"
+   }
+  }
+ ],
+ "caption": "A computer said nuclear missiles were coming. One man trusted his gut.\nStanislav Petrov judged it a false alarm in 1983, and it was.\nWould you have made the same call?",
+ "hashtags": [
+  "stanislavpetrov",
+  "coldwar",
+  "untoldstories",
+  "truestories",
+  "history",
+  "historyfacts",
+  "nuclear",
+  "storytime",
+  "reels"
+ ],
+ "yt_title": "The Man Who Stopped a Nuclear War (1983)",
+ "yt_description": "In 1983 a Soviet early warning system reported missiles. Officer Stanislav Petrov judged it a false alarm.",
+ "sources": [
+  "Search: Stanislav Petrov 1983 false alarm incident",
+  "Search: Serpukhov-15 Oko early warning"
+ ]
+}

@@ -3,10 +3,14 @@
 Makes a 9:16 reel (3D-look dark stage, lantern-spirit narrator "Wisp", prop cards, word-by-word captions, voiceover, ambient bed) from an idea, and posts one a day at **7:00 PM IST** to Instagram Reels and YouTube Shorts. Also researches trends, plans the week, replies to comments and learns from results.
 
 ```
-Mon 09:00 IST  weekly.yml   Apify research -> insights -> plan 7 ideas (data/queue.json)
-Daily          daily.yml    next idea -> Claude script -> voice -> render -> wait -> publish 19:00 IST
+Mon 09:00 IST  weekly.yml   (needs keys) Apify research -> insights -> plan 7 ideas
+Daily          daily.yml    next story in stories/queue -> voice -> render -> wait -> publish 19:00 IST
 09:00 / 21:00  comments.yml draft (or post) replies
 ```
+
+## Free mode (no paid API key)
+The daily job first looks in `stories/queue/` for the next story file that has not been posted yet (filename order) and uses it, so **no Anthropic key is needed**. Voice is free (edge-tts), GitHub Actions and the Instagram API are free. Write or paste new story files into `stories/queue/` once a week (the format is in `stories/queue/01-flannan-isles.json`). Only add an `ANTHROPIC_API_KEY` secret later if you want fully automatic script writing, trend planning and comment replies.
+`stories/sample-fictional-test-only.json` is invented, for testing the look only. Never post it.
 
 ## Try it locally (no accounts needed)
 ```bash
