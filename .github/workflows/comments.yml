@@ -1,0 +1,27 @@
+name: comment-replies
+
+on:
+  schedule:
+    - cron: "30 15,3 * * *"   # 21:00 and 09:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  replies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Reply (set repo variable REPLY_MODE=auto to post; default only drafts)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ "${{ vars.REPLY_MODE }}" = "auto" ]; then python -m storyreel comments --auto; else python -m storyreel comments; fi
+      - run: |
+          git config user.name "storyreel-bot"; git config user.email "bot@users.noreply.github.com"
+          git add data/ && (git commit -m "comment drafts" && git push) || true

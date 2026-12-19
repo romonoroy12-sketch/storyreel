@@ -1,0 +1,31 @@
+name: weekly-research-and-learn
+
+on:
+  schedule:
+    - cron: "30 3 * * 1"   # Monday 09:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Research, learn, plan
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          STORY_MAX_APIFY_USD: "1.0"      # runs above this are refused
+        run: |
+          [ -n "$APIFY_TOKEN" ] && python -m storyreel research || echo "no APIFY_TOKEN, skipping research"
+          [ -n "$IG_ACCESS_TOKEN" ] && python -m storyreel learn || echo "no IG token, skipping learn"
+          python -m storyreel plan
+      - run: |
+          git config user.name "storyreel-bot"; git config user.email "bot@users.noreply.github.com"
+          git add data/ && (git commit -m "weekly research, learnings, plan" && git push) || true

@@ -1,1 +1,39 @@
-# storyreel
+# storyreel: faceless story reels, fully automated
+
+Makes a 9:16 reel (3D-look dark stage, lantern-spirit narrator "Wisp", prop cards, word-by-word captions, voiceover, ambient bed) from an idea, and posts one a day at **7:00 PM IST** to Instagram Reels and YouTube Shorts. Also researches trends, plans the week, replies to comments and learns from results.
+
+```
+Mon 09:00 IST  weekly.yml   Apify research -> insights -> plan 7 ideas (data/queue.json)
+Daily          daily.yml    next idea -> Claude script -> voice -> render -> wait -> publish 19:00 IST
+09:00 / 21:00  comments.yml draft (or post) replies
+```
+
+## Try it locally (no accounts needed)
+```bash
+pip install -r requirements.txt        # needs ffmpeg installed
+python -m storyreel make --story stories/sample.json --tts none --scale 0.5   # silent preview, ~1 min
+python -m storyreel make --story stories/sample.json                          # real voice (edge-tts, free)
+export ANTHROPIC_API_KEY=...
+python -m storyreel make --logline "Three sailors row toward a lighthouse that is not on any chart" --category horror
+```
+Output goes to `out/<slug>/` (`reel.mp4`, `caption.txt`, `story.json`).
+
+## Go fully automatic
+1. Push this folder to a **private** GitHub repo.
+2. Repo > Settings > Secrets > Actions:
+   - `ANTHROPIC_API_KEY` (scripts, planning, comment replies)
+   - `IG_USER_ID`, `IG_ACCESS_TOKEN`: Instagram **Business or Creator** account linked to a Facebook Page; Meta developer app with `instagram_content_publish` and `instagram_manage_comments`; use a long-lived token (refresh about every 60 days).
+   - `APIFY_TOKEN` (research). Runs show a cost estimate first and refuse above `STORY_MAX_APIFY_USD` (default $1). The default actor costs $0.0026 per result; the default run is 160 reels = about $0.42.
+   - Optional YouTube: `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`. Note that videos uploaded by an unaudited Google API project are forced private until the project passes audit.
+   - Optional `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` and repo variable `STORY_TTS=elevenlabs`.
+3. Actions > daily-reel > Run workflow with dry_run on. Download the video and check it. Then let the schedule run.
+4. Comments are only **drafted** until you set repo variable `REPLY_MODE=auto`.
+
+## Not yet tested on a live account
+The renderer and audio were tested end to end here. These parts call external services and were written from the API docs but **not run** (no network or credentials in the build environment): edge-tts/ElevenLabs voice, Claude script generation, the Instagram resumable upload and publish, YouTube upload, comment replies, insights. Expect to fix small things on the first dry run. The Instagram upload path is the most likely to need a tweak; if `rupload.facebook.com` is rejected, host the MP4 at a public URL and use the classic `video_url` flow.
+
+## Rules baked in
+Real, checkable stories only; "reportedly" or "legend says" when uncertain; no invented facts about living people; no gore. Instagram and YouTube both expect AI-generated or synthetic content to be disclosed where it could be mistaken for real: turn on the AI label when you publish.
+
+## Layout
+`storyreel/render.py` visuals, `audio.py` music/sfx/mix, `tts.py` voice and word timings, `scriptgen.py` prompts, `research.py` Apify, `plan.py` queue, `publish.py` IG/YT, `engage.py` comments and learning, `skills/` the 11 Claude skills (copy into your Claude skills folder).

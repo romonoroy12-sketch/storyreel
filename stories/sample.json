@@ -1,0 +1,43 @@
+{
+ "title": "The Lighthouse That Wasn't There",
+ "theme": "horror",
+ "beats": [
+  {
+   "text": "In 1893, three men rowed toward a lighthouse that did not exist.",
+   "card": {
+    "kind": "title",
+    "tag": "Case file",
+    "text": "Scotland, 1893",
+    "sub": "Three sailors. One impossible light."
+   }
+  },
+  {
+   "text": "The charts were clear. Nothing stood on that rock.",
+   "card": {
+    "kind": "stat",
+    "text": "0",
+    "sub": "lighthouses on any chart"
+   }
+  },
+  {
+   "text": "But all three swore they saw a lamp, burning, and someone waving.",
+   "card": {
+    "kind": "quote",
+    "text": "Someone was waving us in.",
+    "sub": "Survivor's statement"
+   }
+  },
+  {
+   "text": "Only one of them came back, and he never spoke of it again.",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "Follow for part two.",
+   "card": {
+    "kind": "none"
+   }
+  }
+ ]
+}
