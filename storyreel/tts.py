@@ -89,7 +89,7 @@ def _kokoro(text, wav_path, rate=None, pitch=None):
     if _KOKORO is None:
         _KOKORO = Kokoro(str(root / "kokoro-v1.0.onnx"), str(root / "voices-v1.0.bin"))
     speed = 1.0 + int((rate or "+0%").strip("%+")) / 100
-    samples, sr = _KOKORO.create(text, voice=os.environ.get("STORY_KOKORO_VOICE", "am_michael"), speed=max(0.7, min(1.3, speed)), lang="en-us")
+    samples, sr = _KOKORO.create(text, voice=os.environ.get("STORY_KOKORO_VOICE", "af_heart"), speed=max(0.7, min(1.3, speed)), lang="en-us")
     x = np.asarray(samples, np.float32)
     idx = np.where(np.abs(x) > 0.01)[0]
     if len(idx):  # trim leading/trailing silence so word timing lines up

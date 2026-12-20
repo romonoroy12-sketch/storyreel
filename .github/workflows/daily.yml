@@ -46,7 +46,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
           STORY_TTS: ${{ vars.STORY_TTS || 'auto' }}
-          STORY_KOKORO_VOICE: ${{ vars.STORY_KOKORO_VOICE || 'am_michael' }}
+          STORY_KOKORO_VOICE: ${{ vars.STORY_KOKORO_VOICE || 'af_heart' }}
           STORY_VOICE: ${{ vars.STORY_VOICE || 'en-US-AndrewMultilingualNeural' }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
