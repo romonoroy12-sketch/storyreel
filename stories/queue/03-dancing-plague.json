@@ -78,5 +78,57 @@
  "sources": [
   "Search: dancing plague of 1518 Strasbourg",
   "Search: John Waller dancing plague"
+ ],
+ "cast": [
+  {
+   "shirt": [
+    200,
+    60,
+    70
+   ],
+   "dress": true,
+   "hair": [
+    70,
+    45,
+    30
+   ],
+   "hat": "none",
+   "skin": 0
+  },
+  {
+   "shirt": [
+    70,
+    120,
+    190
+   ],
+   "pants": [
+    60,
+    50,
+    45
+   ],
+   "hat": "none",
+   "hair": [
+    50,
+    35,
+    25
+   ],
+   "skin": 1
+  },
+  {
+   "shirt": [
+    230,
+    170,
+    60
+   ],
+   "dress": true,
+   "hair": [
+    40,
+    30,
+    25
+   ],
+   "hat": "none",
+   "skin": 2,
+   "scale": 0.85
+  }
  ]
 }

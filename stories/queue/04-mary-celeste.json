@@ -78,5 +78,57 @@
  "sources": [
   "Search: Mary Celeste 1872 Dei Gratia",
   "Search: Mary Celeste mystery theories"
+ ],
+ "cast": [
+  {
+   "shirt": [
+    50,
+    80,
+    150
+   ],
+   "pants": [
+    40,
+    40,
+    55
+   ],
+   "hat": "captain",
+   "hatc": [
+    40,
+    50,
+    90
+   ],
+   "skin": 0
+  },
+  {
+   "shirt": [
+    190,
+    160,
+    220
+   ],
+   "dress": true,
+   "hair": [
+    90,
+    60,
+    40
+   ],
+   "hat": "none",
+   "skin": 3
+  },
+  {
+   "shirt": [
+    240,
+    140,
+    170
+   ],
+   "dress": true,
+   "hair": [
+    120,
+    80,
+    40
+   ],
+   "hat": "none",
+   "skin": 3,
+   "scale": 0.7
+  }
  ]
 }

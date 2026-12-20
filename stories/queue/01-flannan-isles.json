@@ -81,5 +81,64 @@
  "sources": [
   "Search: Flannan Isles lighthouse 1900 disappearance",
   "Search: Northern Lighthouse Board Flannan Isles"
+ ],
+ "cast": [
+  {
+   "shirt": [
+    235,
+    190,
+    40
+   ],
+   "pants": [
+    40,
+    60,
+    110
+   ],
+   "hat": "cap",
+   "hatc": [
+    30,
+    40,
+    80
+   ],
+   "skin": 0
+  },
+  {
+   "shirt": [
+    230,
+    120,
+    40
+   ],
+   "pants": [
+    50,
+    50,
+    70
+   ],
+   "hat": "hood",
+   "hatc": [
+    200,
+    90,
+    35
+   ],
+   "skin": 1
+  },
+  {
+   "shirt": [
+    90,
+    170,
+    110
+   ],
+   "pants": [
+    40,
+    50,
+    60
+   ],
+   "hat": "cap",
+   "hatc": [
+    40,
+    70,
+    60
+   ],
+   "skin": 2
+  }
  ]
 }

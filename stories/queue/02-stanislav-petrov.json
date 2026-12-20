@@ -81,5 +81,45 @@
  "sources": [
   "Search: Stanislav Petrov 1983 false alarm incident",
   "Search: Serpukhov-15 Oko early warning"
+ ],
+ "cast": [
+  {
+   "shirt": [
+    80,
+    125,
+    80
+   ],
+   "pants": [
+    40,
+    55,
+    40
+   ],
+   "hat": "ushanka",
+   "hatc": [
+    130,
+    130,
+    135
+   ],
+   "skin": 0
+  },
+  {
+   "shirt": [
+    70,
+    100,
+    150
+   ],
+   "pants": [
+    30,
+    40,
+    60
+   ],
+   "hat": "cap",
+   "hatc": [
+    40,
+    60,
+    90
+   ],
+   "skin": 3
+  }
  ]
 }

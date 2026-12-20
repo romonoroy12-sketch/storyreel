@@ -78,5 +78,45 @@
  "sources": [
   "Search: Tunguska event 1908",
   "Search: Leonid Kulik 1927 expedition"
+ ],
+ "cast": [
+  {
+   "shirt": [
+    150,
+    100,
+    60
+   ],
+   "pants": [
+    50,
+    50,
+    60
+   ],
+   "hat": "hood",
+   "hatc": [
+    120,
+    80,
+    45
+   ],
+   "skin": 0
+  },
+  {
+   "shirt": [
+    90,
+    130,
+    170
+   ],
+   "pants": [
+    40,
+    50,
+    70
+   ],
+   "hat": "ushanka",
+   "hatc": [
+    110,
+    90,
+    70
+   ],
+   "skin": 1
+  }
  ]
 }

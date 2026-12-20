@@ -78,5 +78,64 @@
  "sources": [
   "Search: Dyatlov Pass incident 1959",
   "Search: Dyatlov Pass 2021 avalanche study"
+ ],
+ "cast": [
+  {
+   "shirt": [
+    240,
+    130,
+    50
+   ],
+   "pants": [
+    40,
+    45,
+    70
+   ],
+   "hat": "hood",
+   "hatc": [
+    230,
+    110,
+    40
+   ],
+   "skin": 0
+  },
+  {
+   "shirt": [
+    70,
+    130,
+    220
+   ],
+   "pants": [
+    40,
+    45,
+    60
+   ],
+   "hat": "hood",
+   "hatc": [
+    60,
+    110,
+    200
+   ],
+   "skin": 1
+  },
+  {
+   "shirt": [
+    90,
+    180,
+    110
+   ],
+   "pants": [
+    45,
+    50,
+    60
+   ],
+   "hat": "hood",
+   "hatc": [
+    70,
+    160,
+    90
+   ],
+   "skin": 3
+  }
  ]
 }

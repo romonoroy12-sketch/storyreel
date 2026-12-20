@@ -1,6 +1,7 @@
 """Cinematic renderer: stock footage per beat, colour grade, fast cuts with punch-zoom,
 camera shake, glitch + flash on every cut, info cards and word-by-word captions."""
 import math
+import os
 import random
 import subprocess
 
@@ -9,6 +10,7 @@ import numpy as np
 from PIL import Image
 
 from . import footage
+from .cartoon import CartoonCast
 from .keywords import keyword_query
 from .render import FPS, H, THEMES, W, blit_card, chunk_words, draw_caption, draw_wisp, make_card
 
@@ -110,6 +112,8 @@ class FootageRenderer:
         self.grain = [np.random.RandomState(i).randint(0, 16, (H // 2, W // 2), np.uint8) for i in range(5)]
         self.readers = {}
         self.hot = np.array(self.th["glow"], np.float32)
+        self.cast = CartoonCast(story, words, duration, self.name)
+        self.use_wisp = os.environ.get("STORY_WISP") == "1"
 
     def _beats(self):
         out, idx = [], 0
@@ -223,18 +227,16 @@ class FootageRenderer:
             if ch[0]["start"] - 0.02 <= t <= ch[-1]["end"] + 0.12:
                 draw_caption(fr, ch, t, th)
                 break
-        # narrator character "Wisp", lip-synced to the voice
-        ev = self.env[int(t * FPS)] if self.env and int(t * FPS) < len(self.env) else 0.0
-        blink = 0.0
-        for bt in self.blinks:
-            if 0 <= t - bt < 0.16:
-                blink = 1 - abs((t - bt) / 0.08 - 1)
-        wx, wy, ws = 210, 1200 - int(12 * ev), 1.05
-        R = 300
-        x0, y0, x1, y1 = max(0, wx - R), max(0, wy - R), min(W, wx + R), min(H, wy + R)
-        roi = fr[y0:y1, x0:x1]
-        draw_wisp(roi, wx - x0, wy - y0, t, th, (0.3, 0.1), blink, ws, mouth=ev)
-        fr[y0:y1, x0:x1] = roi
+        # silent cartoon cast acts out the spoken words
+        self.cast.draw(fr, t)
+        if self.use_wisp:  # optional silent mascot (no lip-sync)
+            blink = 0.0
+            wx, wy, ws = 110, 1130, 0.7
+            R = 220
+            x0, y0, x1, y1 = max(0, wx - R), max(0, wy - R), min(W, wx + R), min(H, wy + R)
+            roi = fr[y0:y1, x0:x1]
+            draw_wisp(roi, wx - x0, wy - y0, t, th, (0.3, 0.1), blink, ws, mouth=None)
+            fr[y0:y1, x0:x1] = roi
         # grain + fades
         g = cv2.resize(self.grain[int(t * 18) % 5], (W, H), interpolation=cv2.INTER_NEAREST)
         fr = cv2.add(fr, np.dstack([g, g, g]))

@@ -78,5 +78,64 @@
  "sources": [
   "Search: Vasili Arkhipov submarine B-59",
   "Search: National Security Archive B-59 October 27 1962"
+ ],
+ "cast": [
+  {
+   "shirt": [
+    70,
+    100,
+    80
+   ],
+   "pants": [
+    40,
+    50,
+    45
+   ],
+   "hat": "cap",
+   "hatc": [
+    50,
+    70,
+    60
+   ],
+   "skin": 0
+  },
+  {
+   "shirt": [
+    60,
+    80,
+    130
+   ],
+   "pants": [
+    35,
+    40,
+    60
+   ],
+   "hat": "cap",
+   "hatc": [
+    40,
+    55,
+    95
+   ],
+   "skin": 1
+  },
+  {
+   "shirt": [
+    120,
+    120,
+    125
+   ],
+   "pants": [
+    50,
+    50,
+    55
+   ],
+   "hat": "captain",
+   "hatc": [
+    60,
+    60,
+    70
+   ],
+   "skin": 2
+  }
  ]
 }
