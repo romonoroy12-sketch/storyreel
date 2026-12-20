@@ -35,6 +35,9 @@ def make(story, out_dir=None, provider=None, scale=1.0, theme=None, style=None):
     out = Path(out_dir or ROOT / "out" / slug(story["title"]))
     out.mkdir(parents=True, exist_ok=True)
     style = style or os.environ.get("STORY_STYLE") or ("footage" if footage.available() else "stage")
+    if style == "blocky":
+        os.environ["STORY_STYLE"] = "blocky"
+        style = "footage"
     beat_texts = [b["text"] for b in story["beats"]]
     words, voice, vsec = tts.synthesize(beat_texts, out / "voice.wav", provider)
     duration = min(89.0, vsec + 1.3)

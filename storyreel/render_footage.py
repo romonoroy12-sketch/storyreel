@@ -89,6 +89,7 @@ class FootageRenderer:
         self.th = THEMES[self.name]
         self.lut = make_lut(self.th)
         self.chunks = chunk_words(words)
+        self.blocky = os.environ.get("STORY_STYLE") == "blocky"
         rng = random.Random(hash(story.get("title", "")) & 0xFFFF)
         self.beats = self._beats()
         used = set()
@@ -98,6 +99,10 @@ class FootageRenderer:
         for k, (st, q, bi) in enumerate(self.plan):
             en = self.plan[k + 1][0] if k + 1 < len(self.plan) else duration
             path = None
+            if self.blocky:
+                path = self._scene(q, bi, k, en - st, rng)
+                self.shots.append((st, en, path, rng.random(), 1.0, bi))
+                continue
             for query in (q, self.beats[bi].get("visual"), self.story.get("visual"), "dark moody atmosphere"):
                 if not query:
                     continue
@@ -128,6 +133,21 @@ class FootageRenderer:
         self.cast = CartoonCast(story, words, duration, self.name)
         self.use_wisp = os.environ.get("STORY_WISP") == "1"
         self.use_cast = os.environ.get("STORY_CAST") == "1"  # cartoon cast is off by default
+
+    def _scene(self, q, bi, k, dur, rng):
+        from . import blocky
+        b = self.beats[bi]
+        nb = len(self.beats)
+        text = b["text"]
+        kind = blocky.kind_for(q + " " + (b.get("visual") or "") + " " + text)
+        return dict(kind=kind, pose=blocky.pose_for(text, bi, nb), ghost=blocky.ghost_for(text, bi, nb),
+                    look=bi + k, dur=max(1.0, dur), seed=bi * 31 + k)
+
+    def _reader(self, path, frac, speed):
+        if self.blocky:
+            from .blocky import SceneReader
+            return SceneReader(path, path["seed"])
+        return ShotReader(path, frac, speed)
 
     def _beats(self):
         out, idx = [], 0
@@ -192,11 +212,11 @@ class FootageRenderer:
     def frame(self, t):
         th = self.th
         s, e, path, frac, speed, bi = self._shot_at(t)
-        key = (str(path), s)
+        key = (str(path), s)  # path may be a scene dict
         for k in [k for k in self.readers if k != key and self.readers[k][1] < t - 1.0]:
             self.readers.pop(k)[0].close()
         if key not in self.readers:
-            self.readers[key] = [ShotReader(path, frac, speed), e]
+            self.readers[key] = [self._reader(path, frac, speed), e]
         rd = self.readers[key][0]
         tl = t - s
         src = rd.get(tl)
