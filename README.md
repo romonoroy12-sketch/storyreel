@@ -9,7 +9,7 @@ Daily          daily.yml    next story in stories/queue -> voice -> render -> wa
 ```
 
 ## Realistic look (free)
-Add a free `PEXELS_API_KEY` secret (pexels.com/api, instant signup) and reels use real stock footage per beat: a cut about every 2 seconds, slow-motion hook, punch-zoom, camera shake, glitch and flash on each cut, impact sound on every cut, a riser before the reveal, a darker cinematic grade. Without the key it falls back to the stylised stage. Captions state "Dramatised with stock footage" so viewers are not misled.
+Add a free `PIXABAY_API_KEY` secret (pixabay.com/api/docs, instant signup) or `PEXELS_API_KEY` (Pexels paused new keys in Dec 2026) and reels use real stock footage per beat: a cut about every 2 seconds, slow-motion hook, punch-zoom, camera shake, glitch and flash on each cut, impact sound on every cut, a riser before the reveal, a darker cinematic grade. Without the key it falls back to the stylised stage. Captions state "Dramatised with stock footage" so viewers are not misled.
 Voice: each beat is spoken at its own pace (slow ominous hook, fast build, slow reveal) with pauses, then given a low-end boost, compression and a short echo. Change the voice with repo variable `STORY_VOICE` (try `en-US-GuyNeural`, `en-GB-RyanNeural`, `en-US-AndrewNeural`) and the pace with `STORY_RATE_SHIFT` (e.g. `5` for faster).
 
 ## Free mode (no paid API key)

@@ -13,7 +13,46 @@ CACHE = Path(os.environ.get("STORY_CACHE", Path(__file__).resolve().parent.paren
 
 
 def available():
-    return bool(os.environ.get("PEXELS_API_KEY") or os.environ.get("STORY_FOOTAGE_DIR"))
+    return bool(os.environ.get("PEXELS_API_KEY") or os.environ.get("PIXABAY_API_KEY") or os.environ.get("STORY_FOOTAGE_DIR"))
+
+
+def _download(url, vid_id):
+    p = CACHE / f"{vid_id}.mp4"
+    if not p.exists():
+        with requests.get(url, stream=True, timeout=120) as d:
+            d.raise_for_status()
+            with open(p, "wb") as fh:
+                for chunk in d.iter_content(1 << 20):
+                    fh.write(chunk)
+    return p
+
+
+def _pixabay(query, n, used, rng):
+    """Pixabay videos (free key). Mostly landscape, so the renderer crops to 9:16."""
+    key = os.environ["PIXABAY_API_KEY"]
+    hits = []
+    for q in (query, query.split()[0]):
+        r = requests.get("https://pixabay.com/api/videos/", params=dict(key=key, q=q, per_page=20, safesearch="true"), timeout=30)
+        r.raise_for_status()
+        hits += [h for h in r.json().get("hits", []) if h["id"] not in {x["id"] for x in hits}]
+        if len(hits) >= n * 2:
+            break
+    hits = [h for h in hits if h["id"] not in used and 4 <= h.get("duration", 0) <= 60]
+    rng.shuffle(hits)
+    out = []
+    for h in hits:
+        v = h["videos"].get("large") or h["videos"].get("medium")
+        if not v or not v.get("url"):
+            continue
+        out.append(_download(v["url"], f"px{h['id']}"))
+        used.add(h["id"])
+        if len(out) == n:
+            break
+    if not out:
+        raise RuntimeError(f"no footage found for '{query}'")
+    while len(out) < n:
+        out.append(out[len(out) % len(out)])
+    return out
 
 
 def _local(n, rng):
@@ -35,6 +74,8 @@ def search(query, n, used, rng):
     if os.environ.get("STORY_FOOTAGE_DIR"):
         return _local(n, rng)
     CACHE.mkdir(parents=True, exist_ok=True)
+    if not os.environ.get("PEXELS_API_KEY"):
+        return _pixabay(query, n, used, rng)
     key = os.environ["PEXELS_API_KEY"]
     r = requests.get("https://api.pexels.com/videos/search", headers={"Authorization": key},
                      params=dict(query=query, orientation="portrait", size="medium", per_page=15), timeout=30)

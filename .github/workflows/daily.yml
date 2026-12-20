@@ -36,6 +36,7 @@ jobs:
           STORY_TTS: ${{ vars.STORY_TTS || 'edge' }}
           STORY_VOICE: ${{ vars.STORY_VOICE || 'en-US-ChristopherNeural' }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m storyreel daily --dry-run
