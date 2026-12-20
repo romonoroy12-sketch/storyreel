@@ -294,7 +294,7 @@ class FootageRenderer:
             if a > 0:
                 lay = Image.new("RGBA", (W, BAR), (0, 0, 0, 0))
                 d = ImageDraw.Draw(lay)
-                spaced(d, (W / 2, 70), "BASED ON REAL EVENTS", font("Inter-Medium.otf", 28), tuple(th["text"]) + (int(200 * a),), track=9)
+                spaced(d, (W / 2, 70), self.story.get("kicker", "BASED ON REAL EVENTS").upper(), font("Inter-Medium.otf", 28), tuple(th["text"]) + (int(200 * a),), track=9)
                 title = self.story["title"].upper()
                 fnt = font("DejaVuSerif-Bold.ttf", 46 if len(title) <= 26 else 38)
                 spaced(d, (W / 2, 140), title, fnt, tuple(th["hl"]) + (int(255 * a),), track=4)

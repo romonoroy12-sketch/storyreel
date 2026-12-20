@@ -59,7 +59,7 @@ def make(story, out_dir=None, provider=None, scale=1.0, theme=None, style=None):
         video = render.render_video(story, words, duration, mix_path, out / "reel.mp4", theme=th, scale=scale)
     (out / "story.json").write_text(json.dumps(story, indent=1))
     tags = " ".join("#" + h.lstrip("#") for h in story.get("hashtags", []))
-    note = f"\n{DISCLOSURE}" if style == "footage" else ""
+    note = f"\n{story.get('disclosure', DISCLOSURE)}" if style == "footage" else ""
     (out / "caption.txt").write_text(f"{story.get('caption', '')}\n{note}\n\n{tags}\n")
     for f in ("voice.wav", "voice_fx.wav"):
         (out / f).unlink(missing_ok=True)

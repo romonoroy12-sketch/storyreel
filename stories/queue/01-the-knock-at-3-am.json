@@ -1,0 +1,81 @@
+{
+ "title": "The Knock At 3 AM",
+ "theme": "horror",
+ "kicker": "An original horror story",
+ "disclosure": "Original fiction. Made with stock footage and an AI-assisted voice.",
+ "beats": [
+  {
+   "text": "I live alone. So when someone knocked on my door at exactly three AM, I ignored it.",
+   "visual": "man alone in dark apartment night",
+   "card": {
+    "kind": "title",
+    "text": "3:00 AM",
+    "sub": "Someone is at the door",
+    "tag": "Night one"
+   }
+  },
+  {
+   "text": "The knocking came again the next night. Three slow knocks. Then silence.",
+   "visual": "dark door hallway night",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "On the third night, I looked through the peephole. There was nobody there.",
+   "visual": "peephole door eye looking",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "But the knocks kept coming. And I realised they were not coming from the front door.",
+   "visual": "man listening scared dark room",
+   "card": {
+    "kind": "stat",
+    "text": "3",
+    "sub": "slow knocks",
+    "tag": ""
+   }
+  },
+  {
+   "text": "They were coming from my bedroom closet.",
+   "visual": "closet door dark creepy",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "I opened it slowly. My coats hung still. Behind them, I saw my own face, smiling at me.",
+   "visual": "man opening wardrobe dark flashlight",
+   "card": {
+    "kind": "none"
+   }
+  },
+  {
+   "text": "It whispered, finally, you let me in. Follow for part two.",
+   "visual": "dark hallway shadow figure",
+   "card": {
+    "kind": "none"
+   }
+  }
+ ],
+ "caption": "Every night at 3 AM, someone knocked. Last night, it knocked from inside.\nWould you have opened the door? Tell me below.\nFollow for a new horror story every night.",
+ "hashtags": [
+  "horrorstories",
+  "scarystories",
+  "creepystories",
+  "horror",
+  "creepy",
+  "scary",
+  "nightmare",
+  "reels",
+  "storytime",
+  "fyp"
+ ],
+ "yt_title": "The Knock At 3 AM #shorts",
+ "yt_description": "Every night at 3 AM, someone knocked. Last night, it knocked from inside. Original fiction.",
+ "sources": [
+  "Original fiction"
+ ]
+}
