@@ -70,6 +70,38 @@ def _edge(text, wav_path, rate=None, pitch=None):
     return words
 
 
+_KOKORO = None
+
+
+def kokoro_ready():
+    root = Path(os.environ.get("KOKORO_DIR", Path(__file__).resolve().parent.parent / "models"))
+    return (root / "kokoro-v1.0.onnx").exists() and (root / "voices-v1.0.bin").exists()
+
+
+def _kokoro(text, wav_path, rate=None, pitch=None):
+    """Kokoro-82M via kokoro-onnx: free, offline, natural. It gives no word timings, so timings
+    are spread over the trimmed audio by word length (good enough for captions)."""
+    global _KOKORO
+    import soundfile as sf
+    from kokoro_onnx import Kokoro
+
+    root = Path(os.environ.get("KOKORO_DIR", Path(__file__).resolve().parent.parent / "models"))
+    if _KOKORO is None:
+        _KOKORO = Kokoro(str(root / "kokoro-v1.0.onnx"), str(root / "voices-v1.0.bin"))
+    speed = 1.0 + int((rate or "+0%").strip("%+")) / 100
+    samples, sr = _KOKORO.create(text, voice=os.environ.get("STORY_KOKORO_VOICE", "am_michael"), speed=max(0.7, min(1.3, speed)), lang="en-us")
+    x = np.asarray(samples, np.float32)
+    idx = np.where(np.abs(x) > 0.01)[0]
+    if len(idx):  # trim leading/trailing silence so word timing lines up
+        x = x[max(0, idx[0] - int(0.03 * sr)): idx[-1] + int(0.08 * sr)]
+    tmp = Path(str(wav_path) + ".k.wav")
+    sf.write(tmp, x, sr)
+    _to_wav(tmp, wav_path)
+    tmp.unlink(missing_ok=True)
+    dur = len(x) / sr
+    return audio.estimate_words(text.split(), total=dur + 0.4, lead=0.0)
+
+
 def _eleven(text, wav_path, rate=None, pitch=None):
     import requests
 
@@ -129,8 +161,21 @@ def voice_fx(src, dst):
 
 
 def synthesize(beat_texts, wav_path, provider=None):
-    """One take per beat (own pace and pitch) with pauses between. Returns (words, voice_array, seconds)."""
-    provider = provider or os.environ.get("STORY_TTS", "edge")
+    """One take per beat with pauses between. provider: kokoro | edge | elevenlabs | none | auto (default:
+    Kokoro when installed, falling back to Microsoft edge-tts if Kokoro fails)."""
+    provider = provider or os.environ.get("STORY_TTS", "auto")
+    if provider == "auto":
+        if kokoro_ready():
+            try:
+                return _synth(beat_texts, wav_path, "kokoro")
+            except Exception as e:  # never leave the daily post without a voice
+                print(f"WARNING: Kokoro failed ({e!r}); falling back to edge-tts", flush=True)
+        return _synth(beat_texts, wav_path, "edge")
+    return _synth(beat_texts, wav_path, provider)
+
+
+def _synth(beat_texts, wav_path, provider):
+    """Returns (words, voice_array, seconds)."""
     n = len(beat_texts)
     words, chunks, cursor = [], [], LEAD
     chunks.append(np.zeros(int(LEAD * audio.SR), np.float32))
@@ -143,7 +188,7 @@ def synthesize(beat_texts, wav_path, provider=None):
             raw, v = est, np.zeros(int((est[-1]["end"] + 0.15) * audio.SR), np.float32)
         else:
             bp = tmp / f"beat{i}.wav"
-            raw = (_edge if provider == "edge" else _eleven)(text, bp, rate, pitch)
+            raw = {"edge": _edge, "kokoro": _kokoro, "elevenlabs": _eleven}[provider](text, bp, rate, pitch)
             v = audio.read_wav(bp)
             bp.unlink(missing_ok=True)
         for w in align_to_script(sw, raw):

@@ -23,6 +23,18 @@ jobs:
         with: { python-version: "3.12" }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install -r requirements.txt
+      - name: Install Kokoro voice (optional; falls back to edge-tts if this fails)
+        continue-on-error: true
+        run: pip install kokoro-onnx soundfile
+      - uses: actions/cache@v4
+        with: { path: models, key: kokoro-v1.0 }
+      - name: Download Kokoro model files
+        continue-on-error: true
+        run: |
+          mkdir -p models
+          B=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          [ -s models/kokoro-v1.0.onnx ] || curl -fL -o models/kokoro-v1.0.onnx $B/kokoro-v1.0.onnx
+          [ -s models/voices-v1.0.bin ] || curl -fL -o models/voices-v1.0.bin $B/voices-v1.0.bin
       - name: Make and publish
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -33,7 +45,8 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
-          STORY_TTS: ${{ vars.STORY_TTS || 'edge' }}
+          STORY_TTS: ${{ vars.STORY_TTS || 'auto' }}
+          STORY_KOKORO_VOICE: ${{ vars.STORY_KOKORO_VOICE || 'am_michael' }}
           STORY_VOICE: ${{ vars.STORY_VOICE || 'en-US-AndrewMultilingualNeural' }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
