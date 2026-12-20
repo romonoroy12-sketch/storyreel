@@ -27,14 +27,14 @@
    "card": {
     "kind": "none"
    },
-   "visual": "fallen trees forest destroyed"
+   "visual": "fallen trees in forest"
   },
   {
    "text": "Yet no scientist reached the site for years. The first expedition arrived in 1927.",
    "card": {
     "kind": "none"
    },
-   "visual": "night sky glowing"
+   "visual": "scientists walking in snow expedition"
   },
   {
    "text": "They expected a giant crater. They found none, only fallen trees pointing away from the centre.",
@@ -44,7 +44,7 @@
     "sub": "Trees fell outward from the centre",
     "tag": "The clue"
    },
-   "visual": "snowy forest expedition"
+   "visual": "burned forest trees lying"
   },
   {
    "text": "Most scientists think a space rock burst in the air before it ever hit the ground.",

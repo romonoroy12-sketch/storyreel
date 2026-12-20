@@ -121,7 +121,7 @@ def orb_positions():
 
 
 # --------------------------------------------------------------------------- mascot
-def draw_wisp(layer, cx, cy, t, th, look=(0, 0), blink=0.0, scale=1.0):
+def draw_wisp(layer, cx, cy, t, th, look=(0, 0), blink=0.0, scale=1.0, mouth=None):
     """Original narrator: a little lantern flame spirit."""
     s = scale
     bob = math.sin(t * 2.2) * 14
@@ -164,6 +164,9 @@ def draw_wisp(layer, cx, cy, t, th, look=(0, 0), blink=0.0, scale=1.0):
         cv2.ellipse(layer, (px, py), (int(12 * s), ry), 0, 0, 360, (22, 10, 12), -1, cv2.LINE_AA)
         if blink < 0.5:
             cv2.circle(layer, (px + 3, py - 7), max(2, int(3 * s)), (255, 255, 255), -1, cv2.LINE_AA)
+    if mouth is not None:  # lip-sync: mouth opens with the voice
+        my = int(cy + 58 * s)
+        cv2.ellipse(layer, (cx, my), (int((11 + 12 * mouth) * s), max(2, int((3 + 20 * mouth) * s))), 0, 0, 360, (30, 8, 12), -1, cv2.LINE_AA)
     # little orbit ring
     cv2.ellipse(layer, (cx, cy + int(10 * s)), (int(108 * s), int(26 * s)), -12, 200, 340, (255, 235, 210), 3, cv2.LINE_AA)
 

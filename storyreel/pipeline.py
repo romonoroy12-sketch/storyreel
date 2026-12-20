@@ -14,6 +14,22 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48] or "story"
 
 
+def voice_envelope(voice, duration, fps=render.FPS):
+    """0..1 loudness per video frame, used to move the narrator character's mouth."""
+    import numpy as np
+    n = int(duration * fps)
+    win = audio.SR // fps
+    env = np.zeros(n, np.float32)
+    for i in range(n):
+        seg = voice[i * win:(i + 1) * win]
+        if len(seg):
+            env[i] = float(np.sqrt(np.mean(seg ** 2)))
+    ref = np.percentile(env[env > 0], 90) if (env > 0).any() else 1.0
+    env = np.clip(env / (ref + 1e-6), 0, 1)
+    k = np.array([0.25, 0.5, 0.25], np.float32)
+    return np.convolve(env, k, "same").tolist()
+
+
 def make(story, out_dir=None, provider=None, scale=1.0, theme=None, style=None):
     """style: 'footage' (stock clips, cinematic cuts) | 'stage' (procedural scene). Default: footage if available."""
     out = Path(out_dir or ROOT / "out" / slug(story["title"]))
@@ -37,7 +53,7 @@ def make(story, out_dir=None, provider=None, scale=1.0, theme=None, style=None):
         r.close()
         riser_at = beat_times[-2] if len(beat_times) >= 2 else None
         mix_path = audio.mix(voice, duration, [], th, out / "mix.wav", cut_times=cuts, riser_at=riser_at, sfx_gain=0.12)
-        video = render_footage.render_video(story, words, duration, mix_path, out / "reel.mp4", theme=th, scale=scale)
+        video = render_footage.render_video(story, words, duration, mix_path, out / "reel.mp4", theme=th, scale=scale, voice_env=voice_envelope(voice, duration))
     else:
         mix_path = audio.mix(voice, duration, beat_times, th, out / "mix.wav")
         video = render.render_video(story, words, duration, mix_path, out / "reel.mp4", theme=th, scale=scale)

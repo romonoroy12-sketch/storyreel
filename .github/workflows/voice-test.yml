@@ -1,0 +1,21 @@
+name: voice-test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt
+      - run: python tools/voice_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voices
+          path: |
+            voices.mp3
+            voices/names.txt

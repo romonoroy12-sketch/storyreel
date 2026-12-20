@@ -17,7 +17,7 @@
    "card": {
     "kind": "none"
    },
-   "visual": "radar screen control room"
+   "visual": "soldier in control room"
   },
   {
    "text": "The screen showed five missiles coming. His orders said to report it, and that could have started a war.",
@@ -27,14 +27,14 @@
     "sub": "missiles on his screen",
     "tag": ""
    },
-   "visual": "computer screen red warning"
+   "visual": "radar screen"
   },
   {
    "text": "But something felt wrong. Why would America launch only five? He had only minutes to decide.",
    "card": {
     "kind": "none"
    },
-   "visual": "man thinking in dark room"
+   "visual": "worried man face in dark room"
   },
   {
    "text": "He called it a false alarm. Later, the error was traced to sunlight reflecting off clouds.",
@@ -54,7 +54,7 @@
     "sub": "missiles launched",
     "tag": ""
    },
-   "visual": "rocket launch"
+   "visual": "man silhouette by window sunrise"
   },
   {
    "text": "One calm decision may have saved millions. Follow for more untold stories.",

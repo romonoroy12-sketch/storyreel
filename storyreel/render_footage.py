@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 from . import footage
-from .render import FPS, H, THEMES, W, blit_card, chunk_words, draw_caption, make_card
+from .render import FPS, H, THEMES, W, blit_card, chunk_words, draw_caption, draw_wisp, make_card
 
 
 class ShotReader:
@@ -64,8 +64,11 @@ def th_name(th):
 
 
 class FootageRenderer:
-    def __init__(self, story, words, duration, theme=None):
+    def __init__(self, story, words, duration, theme=None, voice_env=None):
         self.story, self.words, self.duration = story, words, duration
+        self.env = voice_env if voice_env is not None else []
+        rb = random.Random(5)
+        self.blinks = sorted(rb.uniform(1, max(2, duration)) for _ in range(int(duration / 3.0)))
         self.name = theme or story.get("theme", "horror")
         self.th = THEMES[self.name]
         self.lut = make_lut(self.th)
@@ -179,6 +182,18 @@ class FootageRenderer:
             if ch[0]["start"] - 0.02 <= t <= ch[-1]["end"] + 0.12:
                 draw_caption(fr, ch, t, th)
                 break
+        # narrator character "Wisp", lip-synced to the voice
+        ev = self.env[int(t * FPS)] if self.env and int(t * FPS) < len(self.env) else 0.0
+        blink = 0.0
+        for bt in self.blinks:
+            if 0 <= t - bt < 0.16:
+                blink = 1 - abs((t - bt) / 0.08 - 1)
+        wx, wy, ws = 210, 1200 - int(12 * ev), 1.05
+        R = 300
+        x0, y0, x1, y1 = max(0, wx - R), max(0, wy - R), min(W, wx + R), min(H, wy + R)
+        roi = fr[y0:y1, x0:x1]
+        draw_wisp(roi, wx - x0, wy - y0, t, th, (0.3, 0.1), blink, ws, mouth=ev)
+        fr[y0:y1, x0:x1] = roi
         # grain + fades
         g = cv2.resize(self.grain[int(t * 18) % 5], (W, H), interpolation=cv2.INTER_NEAREST)
         fr = cv2.add(fr, np.dstack([g, g, g]))
@@ -192,8 +207,8 @@ class FootageRenderer:
             rd.close()
 
 
-def render_video(story, words, duration, audio_path, out_path, theme=None, fps=FPS, scale=1.0, progress=True, renderer_out=None):
-    r = FootageRenderer(story, words, duration, theme)
+def render_video(story, words, duration, audio_path, out_path, theme=None, fps=FPS, scale=1.0, progress=True, renderer_out=None, voice_env=None):
+    r = FootageRenderer(story, words, duration, theme, voice_env)
     if renderer_out is not None:
         renderer_out.append(r)
     n = int(duration * fps)

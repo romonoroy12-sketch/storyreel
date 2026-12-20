@@ -33,9 +33,9 @@ def align_to_script(script_words, tts_words):
 def _edge(text, wav_path, rate=None, pitch=None):
     import edge_tts
 
-    voice = os.environ.get("STORY_VOICE", "en-US-ChristopherNeural")
+    voice = os.environ.get("STORY_VOICE", "en-US-AndrewMultilingualNeural")
     rate = rate or "+0%"
-    pitch = pitch or "-3Hz"
+    pitch = pitch or "+0Hz"
 
     async def run():
         try:
@@ -102,26 +102,28 @@ def _eleven(text, wav_path, rate=None, pitch=None):
 
 
 def delivery(i, n):
-    """Narrator pacing per beat: slow ominous hook, quick build, slow reveal, clean outro.
-    Returns (rate, pitch, gap_after_seconds). STORY_RATE_SHIFT nudges every beat (e.g. +4)."""
+    """Natural pacing per beat (no pitch tricks, they sounded robotic): calm hook, steady build,
+    slower reveal, clean outro. Returns (rate, pitch, gap_after_seconds).
+    STORY_RATE_SHIFT nudges every beat (e.g. 5 = faster); STORY_PITCH sets a fixed pitch like -2Hz."""
     shift = int(os.environ.get("STORY_RATE_SHIFT", "0"))
+    pitch = os.environ.get("STORY_PITCH", "+0Hz")
     if i == 0:
-        r, p, g = -4, -7, 0.40
+        r, g = -3, 0.38
     elif i == n - 1:
-        r, p, g = 0, -3, 0.0
+        r, g = 0, 0.0
     elif i == n - 2:
-        r, p, g = -10, -9, 0.50
+        r, g = -7, 0.45
     elif i == n - 3:
-        r, p, g = 4, -5, 0.38
+        r, g = 3, 0.35
     else:
-        r, p, g = 7, -3, 0.16
-    return f"{r + shift:+d}%", f"{p}Hz", g
+        r, g = 4, 0.16
+    return f"{r + shift:+d}%", pitch, g
 
 
 def voice_fx(src, dst):
-    """Trailer-narrator polish: warm low end, compression, short room echo, loudness."""
-    chain = ("highpass=f=70,equalizer=f=130:t=q:w=1.0:g=3,equalizer=f=3500:t=q:w=1.2:g=1.5,"
-             "acompressor=threshold=-20dB:ratio=3.5:attack=5:release=90:makeup=3,aecho=0.85:0.55:55|120:0.16|0.09,"
+    """Light polish only: remove rumble, gentle presence, mild compression, loudness."""
+    chain = ("highpass=f=80,equalizer=f=150:t=q:w=1.0:g=1.5,equalizer=f=3200:t=q:w=1.2:g=1.0,"
+             "acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,"
              "loudnorm=I=-15:TP=-1.5:LRA=9,aresample=%d" % audio.SR)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", chain, "-ac", "1", str(dst)], check=True)
 
