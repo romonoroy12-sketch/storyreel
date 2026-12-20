@@ -7,12 +7,12 @@ import subprocess
 
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from . import footage
 from .cartoon import CartoonCast
 from .keywords import keyword_query
-from .render import FPS, H, THEMES, W, blit_card, chunk_words, draw_caption, draw_wisp, make_card
+from .render import F_TAG, FPS, H, THEMES, W, blit_card, chunk_words, draw_caption, draw_wisp, font, make_card
 
 
 class ShotReader:
@@ -66,6 +66,19 @@ def th_name(th):
     return "horror"
 
 
+BAR = 230  # letterbox bar height: picture band is y in [BAR, H-BAR]
+
+
+def spaced(draw, xy, text, fnt, fill, track=10, anchor_center=True):
+    """Draw text with letter-spacing (film-title look)."""
+    widths = [draw.textlength(c, font=fnt) for c in text]
+    total = sum(widths) + track * (len(text) - 1)
+    x = xy[0] - total / 2 if anchor_center else xy[0]
+    for c, w in zip(text, widths):
+        draw.text((x, xy[1]), c, font=fnt, fill=fill, anchor="lm")
+        x += w + track
+
+
 class FootageRenderer:
     def __init__(self, story, words, duration, theme=None, voice_env=None):
         self.story, self.words, self.duration = story, words, duration
@@ -107,7 +120,7 @@ class FootageRenderer:
         d = np.sqrt(((xx - W / 2) / (W * 0.80)) ** 2 + ((yy - H * 0.45) / (H * 0.72)) ** 2)
         v = np.clip(1.12 - d ** 1.9, 0.25, 1.0)
         bottom = np.clip((yy - H * 0.52) / (H * 0.48), 0, 1)
-        v = v * (1 - 0.55 * bottom ** 1.4)  # darker lower third so captions pop
+        v = v * (1 - 0.30 * bottom ** 1.4)
         self.vig = (np.clip(v, 0, 1) * 255).astype(np.uint8)[..., None].repeat(3, axis=2)
         self.grain = [np.random.RandomState(i).randint(0, 16, (H // 2, W // 2), np.uint8) for i in range(5)]
         self.readers = {}
@@ -222,12 +235,7 @@ class FootageRenderer:
         btl = t - beat["start"]
         card = self.cards[bi]
         if card is not None and btl < min(2.8, beat["end"] - beat["start"]):
-            blit_card(fr, card, btl, min(2.8, beat["end"] - beat["start"]) - btl, th, t, cx=W // 2, cy=360)
-        # captions
-        for ch in self.chunks:
-            if ch[0]["start"] - 0.02 <= t <= ch[-1]["end"] + 0.12:
-                draw_caption(fr, ch, t, th)
-                break
+            blit_card(fr, card, btl, min(2.8, beat["end"] - beat["start"]) - btl, th, t, cx=W // 2, cy=500)
         # silent cartoon cast acts out the spoken words
         if self.use_cast:
             self.cast.draw(fr, t)
@@ -239,12 +247,60 @@ class FootageRenderer:
             roi = fr[y0:y1, x0:x1]
             draw_wisp(roi, wx - x0, wy - y0, t, th, (0.3, 0.1), blink, ws, mouth=None)
             fr[y0:y1, x0:x1] = roi
+        fr = self._film(fr, t, tl)
+        # captions (drawn over the lower bar)
+        for ch in self.chunks:
+            if ch[0]["start"] - 0.02 <= t <= ch[-1]["end"] + 0.12:
+                draw_caption(fr, ch, t, th, base_y=1590)
+                break
         # grain + fades
         g = cv2.resize(self.grain[int(t * 18) % 5], (W, H), interpolation=cv2.INTER_NEAREST)
         fr = cv2.add(fr, np.dstack([g, g, g]))
         fade = min(1.0, t / 0.25) * min(1.0, (self.duration - t) / 0.6)
         if fade < 1.0:
             fr = (fr.astype(np.float32) * fade).astype(np.uint8)
+        return fr
+
+    def _film(self, fr, t, tl):
+        """Cinematic finish: highlight bloom, anamorphic flare on cuts, flicker, dust, scratches,
+        letterbox bars and an opening title."""
+        th = self.th
+        small = cv2.resize(fr, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+        bright = cv2.subtract(small, np.full_like(small, 150))
+        bloom = cv2.resize(cv2.GaussianBlur(bright, (0, 0), 7), (W, H), interpolation=cv2.INTER_LINEAR)
+        fr = cv2.add(fr, cv2.convertScaleAbs(bloom, alpha=1.1))
+        if tl < 0.30 and t > 0.3:  # anamorphic streak on each cut
+            lay = np.zeros((H // 4, W // 4, 3), np.uint8)
+            y = H // 8 + int(40 * math.sin(t * 7))
+            k = max(0.0, 1 - tl / 0.30)
+            cv2.line(lay, (0, y), (W // 4, y), tuple(int(c * 0.9 * k) for c in (self.hot * 0.7 + 90)), 3, cv2.LINE_AA)
+            lay = cv2.GaussianBlur(lay, (0, 0), 5)
+            fr = cv2.add(fr, cv2.resize(lay, (W, H), interpolation=cv2.INTER_LINEAR))
+        rs = np.random.RandomState(int(t * FPS) % 997)
+        gain = 1.0 + (rs.rand() - 0.5) * 0.07  # projector flicker
+        fr = cv2.convertScaleAbs(fr, alpha=gain)
+        for _ in range(rs.randint(2, 7)):  # dust
+            cv2.circle(fr, (rs.randint(0, W), rs.randint(BAR, H - BAR)), rs.randint(1, 3), (210, 205, 195), -1, cv2.LINE_AA)
+        if rs.rand() < 0.10:  # scratch
+            x = rs.randint(0, W)
+            cv2.line(fr, (x, BAR), (x + rs.randint(-3, 3), H - BAR), (150, 150, 145), 1, cv2.LINE_AA)
+        fr[:BAR] = 0
+        fr[H - BAR:] = 0
+        cv2.line(fr, (0, BAR), (W, BAR), tuple(int(c * 0.35) for c in th["accent"]), 2)
+        cv2.line(fr, (0, H - BAR), (W, H - BAR), tuple(int(c * 0.35) for c in th["accent"]), 2)
+        # opening title in the top bar
+        if t < 4.2:
+            a = min(1.0, max(0.0, (t - 0.25) / 0.5)) * min(1.0, max(0.0, (4.2 - t) / 0.5))
+            if a > 0:
+                lay = Image.new("RGBA", (W, BAR), (0, 0, 0, 0))
+                d = ImageDraw.Draw(lay)
+                spaced(d, (W / 2, 70), "BASED ON REAL EVENTS", font("Inter-Medium.otf", 28), tuple(th["text"]) + (int(200 * a),), track=9)
+                title = self.story["title"].upper()
+                fnt = font("DejaVuSerif-Bold.ttf", 46 if len(title) <= 26 else 38)
+                spaced(d, (W / 2, 140), title, fnt, tuple(th["hl"]) + (int(255 * a),), track=4)
+                arr = np.array(lay)
+                al = arr[..., 3:4].astype(np.float32) / 255
+                fr[:BAR] = np.clip(fr[:BAR].astype(np.float32) * (1 - al) + arr[..., :3].astype(np.float32) * al, 0, 255).astype(np.uint8)
         return fr
 
     def close(self):

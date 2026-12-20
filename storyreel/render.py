@@ -271,7 +271,7 @@ def chunk_words(words, max_chars=15, max_words=3):
     return chunks
 
 
-def draw_caption(frame, chunk, t, th):
+def draw_caption(frame, chunk, t, th, base_y=1330):
     start, end = chunk[0]["start"], chunk[-1]["end"]
     local = t - start
     size = 108 if sum(len(w["w"]) for w in chunk) <= 11 else 96 if sum(len(w["w"]) for w in chunk) <= 16 else 84
@@ -303,7 +303,7 @@ def draw_caption(frame, chunk, t, th):
         x += wd + gap
     arr = np.array(layer)
     slide = int(26 * (1 - ease_out(local / 0.18)))
-    y0 = 1330 + slide
+    y0 = base_y + slide
     fade = min(1.0, max(0.0, local / 0.08)) * min(1.0, max(0.0, (end + 0.12 - t) / 0.1))
     a = arr[..., 3:4].astype(np.float32) / 255 * fade
     reg = frame[y0:y0 + 300].astype(np.float32)
