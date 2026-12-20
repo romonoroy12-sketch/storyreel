@@ -1,22 +1,26 @@
 """script -> voice -> audio mix -> video."""
 import json
+import os
 import re
 from pathlib import Path
 
-from . import audio, render, tts
+from . import audio, footage, render, render_footage, tts
 
 ROOT = Path(__file__).resolve().parent.parent
+DISCLOSURE = "Dramatised with stock footage and an AI-assisted voice."
 
 
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48] or "story"
 
 
-def make(story, out_dir=None, provider=None, scale=1.0, theme=None):
+def make(story, out_dir=None, provider=None, scale=1.0, theme=None, style=None):
+    """style: 'footage' (stock clips, cinematic cuts) | 'stage' (procedural scene). Default: footage if available."""
     out = Path(out_dir or ROOT / "out" / slug(story["title"]))
     out.mkdir(parents=True, exist_ok=True)
-    script_words = " ".join(b["text"] for b in story["beats"]).split()
-    words, voice, vsec = tts.synthesize(script_words, out / "voice.wav", provider)
+    style = style or os.environ.get("STORY_STYLE") or ("footage" if footage.available() else "stage")
+    beat_texts = [b["text"] for b in story["beats"]]
+    words, voice, vsec = tts.synthesize(beat_texts, out / "voice.wav", provider)
     duration = min(89.0, vsec + 1.3)
     th = theme or story.get("theme", "horror")
     beat_times, idx = [], 0
@@ -25,9 +29,22 @@ def make(story, out_dir=None, provider=None, scale=1.0, theme=None):
         if idx > 0:
             beat_times.append(words[idx]["start"])
         idx += n
-    mix_path = audio.mix(voice, duration, beat_times, th, out / "mix.wav")
-    video = render.render_video(story, words, duration, mix_path, out / "reel.mp4", theme=th, scale=scale)
+    holder = []
+    if style == "footage":
+        # build the renderer first so audio can hit the exact cut times
+        r = render_footage.FootageRenderer(story, words, duration, th)
+        cuts = r.cut_times()
+        r.close()
+        riser_at = beat_times[-2] if len(beat_times) >= 2 else None
+        mix_path = audio.mix(voice, duration, [], th, out / "mix.wav", cut_times=cuts, riser_at=riser_at, sfx_gain=0.12)
+        video = render_footage.render_video(story, words, duration, mix_path, out / "reel.mp4", theme=th, scale=scale)
+    else:
+        mix_path = audio.mix(voice, duration, beat_times, th, out / "mix.wav")
+        video = render.render_video(story, words, duration, mix_path, out / "reel.mp4", theme=th, scale=scale)
     (out / "story.json").write_text(json.dumps(story, indent=1))
     tags = " ".join("#" + h.lstrip("#") for h in story.get("hashtags", []))
-    (out / "caption.txt").write_text(f"{story.get('caption', '')}\n\n{tags}\n")
+    note = f"\n{DISCLOSURE}" if style == "footage" else ""
+    (out / "caption.txt").write_text(f"{story.get('caption', '')}\n{note}\n\n{tags}\n")
+    for f in ("voice.wav", "voice_fx.wav"):
+        (out / f).unlink(missing_ok=True)
     return Path(video)

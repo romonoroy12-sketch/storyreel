@@ -9,13 +9,15 @@
     "text": "Mary Celeste, 1872",
     "sub": "Atlantic Ocean",
     "tag": "Case file"
-   }
+   },
+   "visual": "old sailing ship in ocean"
   },
   {
    "text": "The crew of another ship went aboard. The cargo was untouched, and there was food and water.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "empty ship deck"
   },
   {
    "text": "The captain had sailed with his wife and young daughter. Ten people in all were gone.",
@@ -24,19 +26,22 @@
     "text": "10",
     "sub": "people aboard, all missing",
     "tag": ""
-   }
+   },
+   "visual": "lone ship on open ocean sunrise"
   },
   {
    "text": "The lifeboat was missing. So were the ship's papers. There was no sign of a fight.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "small boat adrift at sea"
   },
   {
    "text": "Theories followed: pirates, a sea monster, a mutiny. None were ever proved.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "stormy sea waves ship"
   },
   {
    "text": "One popular idea is that fear of an explosion made them leave. No one truly knows.",
@@ -45,13 +50,15 @@
     "text": "Still unsolved",
     "sub": "One theory: fear of an explosion",
     "tag": "Theory"
-   }
+   },
+   "visual": "fog over ocean"
   },
   {
    "text": "Follow for more sea mysteries.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "ship sailing into the distance"
   }
  ],
  "caption": "A ship found sailing with no one aboard. Ten people, never seen again.\nThe Mary Celeste is one of the most famous sea mysteries in history.\nWhat is your theory?",

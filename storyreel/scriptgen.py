@@ -17,10 +17,11 @@ Rules
 - Build in escalating beats; a turn or reveal around 60-70% in; final beat is an open-loop line then a short follow CTA ("Follow for part two.").
 - Stories must be REAL and checkable (documented history, well-known legends labelled as legends, real untold events). Never invent facts about real, named living people. Use "reportedly" / "legend says" where the record is uncertain. No graphic gore, no hate, nothing sexual, no self-harm detail.
 - Each beat has a prop 'card' shown on screen. card.kind is one of: title (place/date headline, card.text <= 28 chars, optional card.sub), stat (a number or short figure in card.text, card.sub explains), quote (card.text a short quote <= 80 chars, card.sub = who), none. Use 'none' on 1-2 beats so the visuals breathe.
+- Write for the ear: vary sentence length, use one short punchy sentence after a long one, and end beats on strong words (captions highlight them).
 - theme must be one of: horror, history, untold.
 
 JSON schema:
-{"title": str (<=60 chars), "theme": str, "beats": [{"text": str, "card": {"kind": str, "tag": str (optional, 2 words max, e.g. "Case file"), "text": str, "sub": str}}],
+{"title": str (<=60 chars), "theme": str, "beats": [{"text": str, "visual": str (2-5 word stock-footage search, concrete and filmable: "stormy sea at night", "empty hospital corridor"; never people names or years), "card": {"kind": str, "tag": str (optional, 2 words max, e.g. "Case file"), "text": str, "sub": str}}],
  "caption": str (Instagram caption: 1-line hook, 2 lines context, ends with a question that invites comments),
  "hashtags": [str] (8-12, no #),
  "yt_title": str (<=70 chars), "yt_description": str (2-3 sentences),

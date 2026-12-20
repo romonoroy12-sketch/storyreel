@@ -9,7 +9,8 @@
     "text": "Ural Mountains, 1959",
     "sub": "Dyatlov Pass",
     "tag": "Case file"
-   }
+   },
+   "visual": "tent in snowstorm at night"
   },
   {
    "text": "Searchers found their tent torn open from the inside. Boots and coats were still in it.",
@@ -18,13 +19,15 @@
     "text": "9",
     "sub": "hikers lost",
     "tag": ""
-   }
+   },
+   "visual": "snowy mountains blizzard"
   },
   {
    "text": "Footprints led away into the snow. Some of the hikers had only socks on.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "footprints in snow"
   },
   {
    "text": "The 1959 investigation blamed a natural force too strong to resist. Then the case was closed.",
@@ -33,25 +36,29 @@
     "text": "A compelling natural force",
     "sub": "Soviet investigators, 1959",
     "tag": ""
-   }
+   },
+   "visual": "mountain pass snow wind"
   },
   {
    "text": "Theories range from an avalanche to fierce winds. Researchers still disagree.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "avalanche snow mountain"
   },
   {
    "text": "The pass now carries the group's name, and the questions have never gone away.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "snowy forest night"
   },
   {
    "text": "Follow for more true mysteries.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "mountain peaks fog"
   }
  ],
  "caption": "Nine hikers. A tent cut open from the inside.\nThe Dyatlov Pass case has puzzled people since 1959, and researchers still disagree on the cause.\nWhat is your theory?",

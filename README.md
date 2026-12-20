@@ -8,6 +8,10 @@ Daily          daily.yml    next story in stories/queue -> voice -> render -> wa
 09:00 / 21:00  comments.yml draft (or post) replies
 ```
 
+## Realistic look (free)
+Add a free `PEXELS_API_KEY` secret (pexels.com/api, instant signup) and reels use real stock footage per beat: a cut about every 2 seconds, slow-motion hook, punch-zoom, camera shake, glitch and flash on each cut, impact sound on every cut, a riser before the reveal, a darker cinematic grade. Without the key it falls back to the stylised stage. Captions state "Dramatised with stock footage" so viewers are not misled.
+Voice: each beat is spoken at its own pace (slow ominous hook, fast build, slow reveal) with pauses, then given a low-end boost, compression and a short echo. Change the voice with repo variable `STORY_VOICE` (try `en-US-GuyNeural`, `en-GB-RyanNeural`, `en-US-AndrewNeural`) and the pace with `STORY_RATE_SHIFT` (e.g. `5` for faster).
+
 ## Free mode (no paid API key)
 The daily job first looks in `stories/queue/` for the next story file that has not been posted yet (filename order) and uses it, so **no Anthropic key is needed**. Voice is free (edge-tts), GitHub Actions and the Instagram API are free. Write or paste new story files into `stories/queue/` once a week (the format is in `stories/queue/01-flannan-isles.json`). Only add an `ANTHROPIC_API_KEY` secret later if you want fully automatic script writing, trend planning and comment replies.
 `stories/sample-fictional-test-only.json` is invented, for testing the look only. Never post it.

@@ -9,13 +9,15 @@
     "text": "Moscow, 1983",
     "sub": "One screen. One decision.",
     "tag": "Untold"
-   }
+   },
+   "visual": "red alarm warning light"
   },
   {
    "text": "One officer was on duty at the early warning centre. His name was Stanislav Petrov.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "radar screen control room"
   },
   {
    "text": "The screen showed five missiles coming. His orders said to report it, and that could have started a war.",
@@ -24,13 +26,15 @@
     "text": "5",
     "sub": "missiles on his screen",
     "tag": ""
-   }
+   },
+   "visual": "computer screen red warning"
   },
   {
    "text": "But something felt wrong. Why would America launch only five? He had only minutes to decide.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "man thinking in dark room"
   },
   {
    "text": "He called it a false alarm. Later, the error was traced to sunlight reflecting off clouds.",
@@ -39,7 +43,8 @@
     "text": "Sunlight on clouds",
     "sub": "The satellite system was fooled",
     "tag": "The cause"
-   }
+   },
+   "visual": "clouds sunlight sky timelapse"
   },
   {
    "text": "Nothing was launched. For years, almost no one knew what he had done.",
@@ -48,13 +53,15 @@
     "text": "0",
     "sub": "missiles launched",
     "tag": ""
-   }
+   },
+   "visual": "rocket launch"
   },
   {
    "text": "One calm decision may have saved millions. Follow for more untold stories.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "city skyline sunrise"
   }
  ],
  "caption": "A computer said nuclear missiles were coming. One man trusted his gut.\nStanislav Petrov judged it a false alarm in 1983, and it was.\nWould you have made the same call?",

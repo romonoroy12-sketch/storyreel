@@ -9,7 +9,8 @@
     "text": "Siberia, 1908",
     "sub": "The Tunguska event",
     "tag": "History"
-   }
+   },
+   "visual": "siberian forest aerial"
   },
   {
    "text": "The blast flattened about eighty million trees across more than two thousand square kilometres.",
@@ -18,19 +19,22 @@
     "text": "80M",
     "sub": "trees flattened",
     "tag": ""
-   }
+   },
+   "visual": "explosion fireball"
   },
   {
    "text": "People hundreds of kilometres away felt the shock and saw the sky glow.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "fallen trees forest destroyed"
   },
   {
    "text": "Yet no scientist reached the site for years. The first expedition arrived in 1927.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "night sky glowing"
   },
   {
    "text": "They expected a giant crater. They found none, only fallen trees pointing away from the centre.",
@@ -39,19 +43,22 @@
     "text": "No crater",
     "sub": "Trees fell outward from the centre",
     "tag": "The clue"
-   }
+   },
+   "visual": "snowy forest expedition"
   },
   {
    "text": "Most scientists think a space rock burst in the air before it ever hit the ground.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "meteor shooting star"
   },
   {
    "text": "Follow for more strange true history.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "asteroid in space"
   }
  ],
  "caption": "In 1908, something exploded over Siberia and flattened a forest.\nNo crater was ever found.\nMost scientists say an asteroid or comet burst in the air.",

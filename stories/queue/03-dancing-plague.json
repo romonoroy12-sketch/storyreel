@@ -9,13 +9,15 @@
     "text": "Strasbourg, 1518",
     "sub": "The dancing plague",
     "tag": "History"
-   }
+   },
+   "visual": "old medieval european town street"
   },
   {
    "text": "Her name was Frau Troffea. She danced for days, without music and without rest.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "woman dancing alone in street"
   },
   {
    "text": "Within a week, dozens joined her. By some records, it grew to around four hundred people.",
@@ -24,19 +26,22 @@
     "text": "~400",
     "sub": "dancers, by some records",
     "tag": ""
-   }
+   },
+   "visual": "crowd dancing in street night"
   },
   {
    "text": "Officials made a strange choice. They believed more dancing would cure it, so they hired musicians.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "musicians playing old instruments"
   },
   {
    "text": "It backfired. People collapsed from exhaustion, and some reportedly died.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "exhausted person collapsing"
   },
   {
    "text": "Historians still argue about why. Stress, hunger and mass hysteria are all suggested.",
@@ -45,13 +50,15 @@
     "text": "Cause unknown",
     "sub": "Historians still debate it",
     "tag": "Mystery"
-   }
+   },
+   "visual": "foggy old town street"
   },
   {
    "text": "Follow for more strange true history.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "people dancing crowd silhouette"
   }
  ],
  "caption": "In 1518, a whole town could not stop dancing.\nThe records are real, but the cause is still debated by historians.\nWhat do you think caused it?",

@@ -1,0 +1,215 @@
+"""Cinematic renderer: stock footage per beat, colour grade, fast cuts with punch-zoom,
+camera shake, glitch + flash on every cut, info cards and word-by-word captions."""
+import math
+import random
+import subprocess
+
+import cv2
+import numpy as np
+from PIL import Image
+
+from . import footage
+from .render import FPS, H, THEMES, W, blit_card, chunk_words, draw_caption, make_card
+
+
+class ShotReader:
+    def __init__(self, path, start_frac, speed):
+        self.path, self.speed = str(path), speed
+        self.cap = cv2.VideoCapture(self.path)
+        self.fps = self.cap.get(cv2.CAP_PROP_FPS) or 30
+        self.n = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 1
+        self.dur = self.n / self.fps
+        self.t0 = start_frac * max(0.0, self.dur - 1.0)
+        self.next = 0
+        self.last = np.zeros((H, W, 3), np.uint8)
+
+    def get(self, local_t):
+        src_t = (self.t0 + local_t * self.speed) % max(0.5, self.dur - 0.05)
+        idx = int(src_t * self.fps)
+        if idx < self.next or idx > self.next + 6:
+            self.cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+            self.next = idx
+        fr = None
+        while self.next <= idx:
+            ok, f = self.cap.read()
+            self.next += 1
+            if not ok:
+                break
+            fr = f
+        if fr is not None:
+            self.last = cv2.cvtColor(fr, cv2.COLOR_BGR2RGB)
+        return self.last
+
+    def close(self):
+        self.cap.release()
+
+
+def make_lut(th):
+    x = np.arange(256, dtype=np.float32) / 255
+    y = np.clip((x - 0.5) * 1.22 + 0.5 - 0.05, 0, 1) ** 1.12
+    tint = {"horror": (1.10, 0.90, 0.90), "history": (1.08, 0.98, 0.82), "untold": (0.88, 0.99, 1.12)}[th_name(th)]
+    sh = np.array(th["accent"], np.float32) / 255
+    lut = np.zeros((256, 1, 3), np.uint8)
+    for c in range(3):
+        v = y * tint[c] + (1 - y) * sh[c] * 0.16
+        lut[:, 0, c] = np.clip(v * 255, 0, 255)
+    return lut
+
+
+def th_name(th):
+    for k, v in THEMES.items():
+        if v is th:
+            return k
+    return "horror"
+
+
+class FootageRenderer:
+    def __init__(self, story, words, duration, theme=None):
+        self.story, self.words, self.duration = story, words, duration
+        self.name = theme or story.get("theme", "horror")
+        self.th = THEMES[self.name]
+        self.lut = make_lut(self.th)
+        self.chunks = chunk_words(words)
+        rng = random.Random(hash(story.get("title", "")) & 0xFFFF)
+        self.beats = self._beats()
+        used = set()
+        self.shots = []  # (start, end, path, start_frac, speed, beat_idx)
+        for bi, b in enumerate(self.beats):
+            span = b["end"] - b["start"]
+            n = max(1, min(4, round(span / 2.3)))
+            q = b.get("visual") or self.story.get("visual") or "dark moody atmosphere"
+            clips = footage.search(q, n, used, rng)
+            for k in range(n):
+                s = b["start"] + span * k / n
+                e = b["start"] + span * (k + 1) / n
+                if bi == 0 and k == 0:
+                    s = 0.0
+                if bi == len(self.beats) - 1 and k == n - 1:
+                    e = duration
+                speed = 0.75 if bi == 0 else (1.15 if bi == len(self.beats) - 2 else 1.0)
+                self.shots.append((s, e, clips[k], rng.random(), speed, bi))
+        self.cards = []
+        for b in self.beats:
+            img = make_card(b["card"], self.th) if b.get("card") else None
+            if img is not None:
+                img = img.resize((int(img.width * 0.74), int(img.height * 0.74)), Image.LANCZOS)
+            self.cards.append(img)
+        yy, xx = np.mgrid[0:H, 0:W]
+        d = np.sqrt(((xx - W / 2) / (W * 0.80)) ** 2 + ((yy - H * 0.45) / (H * 0.72)) ** 2)
+        v = np.clip(1.12 - d ** 1.9, 0.25, 1.0)
+        bottom = np.clip((yy - H * 0.52) / (H * 0.48), 0, 1)
+        v = v * (1 - 0.55 * bottom ** 1.4)  # darker lower third so captions pop
+        self.vig = (np.clip(v, 0, 1) * 255).astype(np.uint8)[..., None].repeat(3, axis=2)
+        self.grain = [np.random.RandomState(i).randint(0, 16, (H // 2, W // 2), np.uint8) for i in range(5)]
+        self.readers = {}
+        self.hot = np.array(self.th["glow"], np.float32)
+
+    def _beats(self):
+        out, idx = [], 0
+        for b in self.story["beats"]:
+            n = len(b["text"].split())
+            seg = self.words[idx: idx + n]
+            idx += n
+            if seg:
+                out.append(dict(b, start=seg[0]["start"], end=seg[-1]["end"]))
+        out[0]["start"] = 0.0
+        for i, b in enumerate(out):
+            b["end"] = out[i + 1]["start"] if i + 1 < len(out) else self.duration
+        return out
+
+    def cut_times(self):
+        return [s[0] for s in self.shots[1:]]
+
+    def _shot_at(self, t):
+        cur = self.shots[0]
+        for s in self.shots:
+            if t >= s[0]:
+                cur = s
+        return cur
+
+    def frame(self, t):
+        th = self.th
+        s, e, path, frac, speed, bi = self._shot_at(t)
+        key = (str(path), s)
+        for k in [k for k in self.readers if k != key and self.readers[k][1] < t - 1.0]:
+            self.readers.pop(k)[0].close()
+        if key not in self.readers:
+            self.readers[key] = [ShotReader(path, frac, speed), e]
+        rd = self.readers[key][0]
+        tl = t - s
+        src = rd.get(tl)
+        h0, w0 = src.shape[:2]
+        # camera: slow push-in + handheld wobble + punch on cut
+        prog = tl / max(0.4, e - s)
+        punch = max(0.0, 1.0 - tl / 0.30) ** 2
+        climax = bi == len(self.beats) - 2
+        zoom = 1.04 + 0.10 * prog + 0.12 * punch + (0.05 * math.sin(t * 14) if climax else 0)
+        sc = max(W / w0, H / h0) * zoom
+        shake = 3.0 + 22.0 * punch + (7.0 if climax else 0)
+        dx = math.sin(t * 9.1) * shake + math.sin(t * 23.7) * shake * 0.4
+        dy = math.cos(t * 7.3) * shake + math.cos(t * 19.1) * shake * 0.4
+        M = np.float32([[sc, 0, W / 2 - sc * w0 / 2 + dx], [0, sc, H / 2 - sc * h0 / 2 + dy]])
+        fr = cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        # glitch (chromatic split) right after a cut
+        if tl < 0.18:
+            off = int(18 * (1 - tl / 0.18))
+            fr[..., 0] = np.roll(fr[..., 0], off, axis=1)
+            fr[..., 2] = np.roll(fr[..., 2], -off, axis=1)
+        # grade
+        gray = cv2.cvtColor(fr, cv2.COLOR_RGB2GRAY)
+        fr = cv2.addWeighted(fr, 0.80, cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB), 0.20, 0)
+        fr = cv2.LUT(fr, self.lut)
+        fr = cv2.multiply(fr, self.vig, scale=1 / 255)
+        # flash on cut
+        fl = max(0.0, 1.0 - tl / 0.14) if t > 0.2 else 0.0
+        if fl > 0:
+            fr = cv2.add(fr, np.uint8(self.hot * 0.55 * fl) + np.uint8(60 * fl))
+        # pulsing red/teal edge on climax
+        if climax:
+            pulse = 0.5 + 0.5 * math.sin(t * 6)
+            fr = cv2.addWeighted(fr, 1.0, np.full_like(fr, np.uint8(self.hot * 0.12 * pulse)), 1.0, 0)
+        # info card near the top, only at the start of a beat
+        beat = self.beats[bi]
+        btl = t - beat["start"]
+        card = self.cards[bi]
+        if card is not None and btl < min(2.8, beat["end"] - beat["start"]):
+            blit_card(fr, card, btl, min(2.8, beat["end"] - beat["start"]) - btl, th, t, cx=W // 2, cy=360)
+        # captions
+        for ch in self.chunks:
+            if ch[0]["start"] - 0.02 <= t <= ch[-1]["end"] + 0.12:
+                draw_caption(fr, ch, t, th)
+                break
+        # grain + fades
+        g = cv2.resize(self.grain[int(t * 18) % 5], (W, H), interpolation=cv2.INTER_NEAREST)
+        fr = cv2.add(fr, np.dstack([g, g, g]))
+        fade = min(1.0, t / 0.25) * min(1.0, (self.duration - t) / 0.6)
+        if fade < 1.0:
+            fr = (fr.astype(np.float32) * fade).astype(np.uint8)
+        return fr
+
+    def close(self):
+        for rd, _ in self.readers.values():
+            rd.close()
+
+
+def render_video(story, words, duration, audio_path, out_path, theme=None, fps=FPS, scale=1.0, progress=True, renderer_out=None):
+    r = FootageRenderer(story, words, duration, theme)
+    if renderer_out is not None:
+        renderer_out.append(r)
+    n = int(duration * fps)
+    ow, oh = int(W * scale) // 2 * 2, int(H * scale) // 2 * 2
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{ow}x{oh}", "-r", str(fps),
+           "-i", "-", "-i", str(audio_path), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out_path)]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for i in range(n):
+        fr = r.frame(i / fps)
+        if (ow, oh) != (W, H):
+            fr = cv2.resize(fr, (ow, oh), interpolation=cv2.INTER_AREA)
+        p.stdin.write(fr.tobytes())
+        if progress and i % 90 == 0:
+            print(f"  frame {i}/{n}", flush=True)
+    p.stdin.close()
+    p.wait()
+    r.close()
+    return out_path

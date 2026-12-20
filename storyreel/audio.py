@@ -84,7 +84,34 @@ def whoosh(length=0.7, seed=0):
     return (out * env / (np.abs(out).max() + 1e-6)).astype(np.float32)
 
 
-def mix(voice, duration, beat_times, theme, out_path, music_gain=0.20, sfx_gain=0.22):
+def impact(length=1.1, seed=0):
+    """Cinematic hit: pitch-dropping sub boom + noise burst."""
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    f = 38 + 90 * np.exp(-t * 14)
+    boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 3.2)
+    rng = np.random.RandomState(seed)
+    burst = _lp(rng.randn(n).astype(np.float32), 2500, 1) * np.exp(-t * 18)
+    x = boom * 0.9 + burst * 0.5
+    return (x / (np.abs(x).max() + 1e-6)).astype(np.float32)
+
+
+def riser(length=1.6):
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    rng = np.random.RandomState(3)
+    x = rng.randn(n).astype(np.float32)
+    out = np.zeros(n, np.float32)
+    chunks = 32
+    for i in range(chunks):
+        a, b = i * n // chunks, (i + 1) * n // chunks
+        out[a:b] = _lp(x[a:b], 200 + 6000 * (i / chunks) ** 2.2, 1)
+    tone = np.sin(2 * np.pi * np.cumsum(120 + 500 * (t / length) ** 2) / SR) * 0.3
+    y = (out / (np.abs(out).max() + 1e-6) * 0.7 + tone) * (t / length) ** 1.6
+    return (y / (np.abs(y).max() + 1e-6)).astype(np.float32)
+
+
+def mix(voice, duration, beat_times, theme, out_path, music_gain=0.20, sfx_gain=0.22, cut_times=None, riser_at=None):
     n = int(duration * SR)
     music = ambient(duration, theme)
     fade = np.minimum(1, np.minimum(np.arange(n) / (SR * 1.5), (n - np.arange(n)) / (SR * 2.0)))
@@ -103,6 +130,16 @@ def mix(voice, duration, beat_times, theme, out_path, music_gain=0.20, sfx_gain=
         s = max(0, int((bt - 0.25) * SR))
         e = min(n, s + len(w))
         out[s:e] += w[: e - s]
+    for i, ct in enumerate(cut_times or []):
+        w = impact(0.9, seed=i) * 0.55
+        st = max(0, int(ct * SR))
+        e = min(n, st + len(w))
+        out[st:e] += w[: e - st]
+    if riser_at:
+        w = riser(1.5) * 0.35
+        st = max(0, int((riser_at - 1.5) * SR))
+        e = min(n, st + len(w))
+        out[st:e] += w[: e - st]
     peak = np.abs(out).max()
     if peak > 0.98:
         out *= 0.98 / peak

@@ -32,7 +32,7 @@ def cmd_make(a):
         story = json.loads(Path(a.story).read_text())
     else:
         story = scriptgen.generate(a.logline, a.category)
-    print(pipeline.make(story, provider=a.tts, scale=a.scale))
+    print(pipeline.make(story, provider=a.tts, scale=a.scale, style=a.style))
 
 
 def _next_written_story():
@@ -89,6 +89,7 @@ def main():
     m.add_argument("--logline", help="story idea for Claude to write")
     m.add_argument("--category", default="horror", choices=["horror", "history", "untold"])
     m.add_argument("--tts", choices=["edge", "elevenlabs", "none"], help="default: $STORY_TTS or edge")
+    m.add_argument("--style", choices=["footage", "stage"], help="default: footage if PEXELS_API_KEY set")
     m.add_argument("--scale", type=float, default=1.0, help="0.5 = fast preview")
     m.set_defaults(f=cmd_make)
 

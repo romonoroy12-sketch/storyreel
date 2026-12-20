@@ -30,12 +30,12 @@ def align_to_script(script_words, tts_words):
     return out
 
 
-def _edge(text, wav_path):
+def _edge(text, wav_path, rate=None, pitch=None):
     import edge_tts
 
-    voice = os.environ.get("STORY_VOICE", "en-GB-RyanNeural")
-    rate = os.environ.get("STORY_RATE", "-6%")
-    pitch = os.environ.get("STORY_PITCH", "-3Hz")
+    voice = os.environ.get("STORY_VOICE", "en-US-ChristopherNeural")
+    rate = rate or "+0%"
+    pitch = pitch or "-3Hz"
 
     async def run():
         try:
@@ -70,7 +70,7 @@ def _edge(text, wav_path):
     return words
 
 
-def _eleven(text, wav_path):
+def _eleven(text, wav_path, rate=None, pitch=None):
     import requests
 
     key, vid = os.environ["ELEVENLABS_API_KEY"], os.environ["ELEVENLABS_VOICE_ID"]
@@ -101,19 +101,59 @@ def _eleven(text, wav_path):
     return words
 
 
-def synthesize(script_words, wav_path, provider=None):
-    """Returns (words_with_times_incl_lead, voice_array, voice_seconds)."""
+def delivery(i, n):
+    """Narrator pacing per beat: slow ominous hook, quick build, slow reveal, clean outro.
+    Returns (rate, pitch, gap_after_seconds). STORY_RATE_SHIFT nudges every beat (e.g. +4)."""
+    shift = int(os.environ.get("STORY_RATE_SHIFT", "0"))
+    if i == 0:
+        r, p, g = -4, -7, 0.40
+    elif i == n - 1:
+        r, p, g = 0, -3, 0.0
+    elif i == n - 2:
+        r, p, g = -10, -9, 0.50
+    elif i == n - 3:
+        r, p, g = 4, -5, 0.38
+    else:
+        r, p, g = 7, -3, 0.16
+    return f"{r + shift:+d}%", f"{p}Hz", g
+
+
+def voice_fx(src, dst):
+    """Trailer-narrator polish: warm low end, compression, short room echo, loudness."""
+    chain = ("highpass=f=70,equalizer=f=130:t=q:w=1.0:g=3,equalizer=f=3500:t=q:w=1.2:g=1.5,"
+             "acompressor=threshold=-20dB:ratio=3.5:attack=5:release=90:makeup=3,aecho=0.85:0.55:55|120:0.16|0.09,"
+             "loudnorm=I=-15:TP=-1.5:LRA=9,aresample=%d" % audio.SR)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", chain, "-ac", "1", str(dst)], check=True)
+
+
+def synthesize(beat_texts, wav_path, provider=None):
+    """One take per beat (own pace and pitch) with pauses between. Returns (words, voice_array, seconds)."""
     provider = provider or os.environ.get("STORY_TTS", "edge")
-    text = " ".join(script_words)
-    if provider == "none":
-        words = audio.estimate_words(script_words, lead=LEAD)
-        n = int((words[-1]["end"] + 0.3) * audio.SR)
-        return words, np.zeros(n, np.float32), n / audio.SR
-    raw = _edge(text, wav_path) if provider == "edge" else _eleven(text, wav_path)
-    words = align_to_script(script_words, raw)
-    for w in words:
-        w["start"] = round(w["start"] + LEAD, 3)
-        w["end"] = round(w["end"] + LEAD, 3)
-    v = audio.read_wav(wav_path)
-    v = np.concatenate([np.zeros(int(LEAD * audio.SR), np.float32), v])
-    return words, v, len(v) / audio.SR
+    n = len(beat_texts)
+    words, chunks, cursor = [], [], LEAD
+    chunks.append(np.zeros(int(LEAD * audio.SR), np.float32))
+    tmp = Path(wav_path).parent
+    for i, text in enumerate(beat_texts):
+        sw = text.split()
+        rate, pitch, gap = delivery(i, n)
+        if provider == "none":
+            est = audio.estimate_words(sw, lead=0.0, wps=2.9 if i not in (0, n - 2) else 2.3)
+            raw, v = est, np.zeros(int((est[-1]["end"] + 0.15) * audio.SR), np.float32)
+        else:
+            bp = tmp / f"beat{i}.wav"
+            raw = (_edge if provider == "edge" else _eleven)(text, bp, rate, pitch)
+            v = audio.read_wav(bp)
+            bp.unlink(missing_ok=True)
+        for w in align_to_script(sw, raw):
+            words.append(dict(w=w["w"], start=round(w["start"] + cursor, 3), end=round(w["end"] + cursor, 3)))
+        chunks.append(v)
+        pad = np.zeros(int(gap * audio.SR), np.float32)
+        chunks.append(pad)
+        cursor += len(v) / audio.SR + gap
+    voice = np.concatenate(chunks)
+    if provider != "none":
+        audio.write_wav(wav_path, voice)
+        fx = Path(str(wav_path).replace(".wav", "_fx.wav"))
+        voice_fx(wav_path, fx)
+        voice = audio.read_wav(fx)
+    return words, voice, len(voice) / audio.SR

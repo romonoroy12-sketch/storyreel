@@ -9,19 +9,22 @@
     "text": "Cuban Missile Crisis",
     "sub": "Submarine B-59",
     "tag": "Untold"
-   }
+   },
+   "visual": "submarine underwater"
   },
   {
    "text": "American ships were dropping depth charges to force it up. Inside, the heat was awful, and contact with Moscow was lost.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "navy warship at sea"
   },
   {
    "text": "The captain feared the war had already begun. He wanted to fire a nuclear torpedo.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "submarine control room sailors"
   },
   {
    "text": "Firing needed agreement from three officers. Two said yes. One said no.",
@@ -30,13 +33,15 @@
     "text": "3",
     "sub": "officers had to agree",
     "tag": ""
-   }
+   },
+   "visual": "sonar screen green"
   },
   {
    "text": "His name was Vasili Arkhipov. He argued until the others agreed to surface.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "navy ships ocean"
   },
   {
    "text": "Historians say the world came closer than anyone knew, and almost nobody heard his name.",
@@ -45,13 +50,15 @@
     "text": "Vasili Arkhipov",
     "sub": "The man who said no",
     "tag": "Remember"
-   }
+   },
+   "visual": "submarine surfacing"
   },
   {
    "text": "Follow for more untold stories.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "sunrise over ocean"
   }
  ],
  "caption": "One officer said no, and the world never knew.\nIn 1962, Vasili Arkhipov reportedly refused to agree to a nuclear launch from submarine B-59.\nWhy do you think his name is so little known?",

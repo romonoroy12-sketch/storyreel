@@ -9,7 +9,8 @@
     "text": "Flannan Isles, 1900",
     "sub": "Three keepers. One empty lighthouse.",
     "tag": "Case file"
-   }
+   },
+   "visual": "lighthouse on rocky island stormy sea at night"
   },
   {
    "text": "Three keepers should have been inside. The door was shut. The beds were unmade, and no one answered.",
@@ -18,13 +19,15 @@
     "text": "3",
     "sub": "keepers, never found",
     "tag": ""
-   }
+   },
+   "visual": "dark empty room abandoned interior"
   },
   {
    "text": "Reportedly, the logbook told of a violent storm. Yet other accounts say the sea had been calm.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "stormy ocean waves crashing"
   },
   {
    "text": "The lamps were cleaned and ready. One coat was still hanging inside. The men had simply gone.",
@@ -33,7 +36,8 @@
     "text": "The men had simply gone.",
     "sub": "Story told about the case",
     "tag": ""
-   }
+   },
+   "visual": "foggy dark sea"
   },
   {
    "text": "The official finding blamed a giant wave at the landing. But no bodies were ever found.",
@@ -42,19 +46,22 @@
     "text": "Never found",
     "sub": "Official finding: a freak wave",
     "tag": "Verdict"
-   }
+   },
+   "visual": "huge wave crashing on rocks"
   },
   {
    "text": "Some say a wave. Others whisper something stranger. The sea keeps its secrets.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "dark ocean at night"
   },
   {
    "text": "Follow for more true mysteries.",
    "card": {
     "kind": "none"
-   }
+   },
+   "visual": "lighthouse beam in the night"
   }
  ],
  "caption": "Three lighthouse keepers vanished in 1900 and no one has ever explained it.\nThe official finding blamed a freak wave, but the legend grew far beyond it.\nWave or something stranger? Tell me below.",
