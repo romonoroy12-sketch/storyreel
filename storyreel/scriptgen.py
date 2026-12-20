@@ -17,6 +17,7 @@ Rules
 - Build in escalating beats; a turn or reveal around 60-70% in; final beat is an open-loop line then a short follow CTA ("Follow for part two.").
 - Stories must be REAL and checkable (documented history, well-known legends labelled as legends, real untold events). Never invent facts about real, named living people. Use "reportedly" / "legend says" where the record is uncertain. No graphic gore, no hate, nothing sexual, no self-harm detail.
 - Each beat has a prop 'card' shown on screen. card.kind is one of: title (place/date headline, card.text <= 28 chars, optional card.sub), stat (a number or short figure in card.text, card.sub explains), quote (card.text a short quote <= 80 chars, card.sub = who), none. Use 'none' on 1-2 beats so the visuals breathe.
+- The picture cuts to stock footage whenever a concrete, filmable noun is spoken (boat, door, snow, lighthouse, coat, submarine, crowd). Use those nouns in the narration and avoid abstract wording where a concrete image works.
 - Write for the ear: vary sentence length, use one short punchy sentence after a long one, and end beats on strong words (captions highlight them).
 - theme must be one of: horror, history, untold.
 

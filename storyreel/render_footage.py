@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 from . import footage
+from .keywords import keyword_query
 from .render import FPS, H, THEMES, W, blit_card, chunk_words, draw_caption, draw_wisp, make_card
 
 
@@ -76,21 +77,24 @@ class FootageRenderer:
         rng = random.Random(hash(story.get("title", "")) & 0xFFFF)
         self.beats = self._beats()
         used = set()
+        self.plan = self._plan(duration)
         self.shots = []  # (start, end, path, start_frac, speed, beat_idx)
-        for bi, b in enumerate(self.beats):
-            span = b["end"] - b["start"]
-            n = max(1, min(4, round(span / 2.3)))
-            q = b.get("visual") or self.story.get("visual") or "dark moody atmosphere"
-            clips = footage.search(q, n, used, rng)
-            for k in range(n):
-                s = b["start"] + span * k / n
-                e = b["start"] + span * (k + 1) / n
-                if bi == 0 and k == 0:
-                    s = 0.0
-                if bi == len(self.beats) - 1 and k == n - 1:
-                    e = duration
-                speed = 0.75 if bi == 0 else (1.15 if bi == len(self.beats) - 2 else 1.0)
-                self.shots.append((s, e, clips[k], rng.random(), speed, bi))
+        last_ok = None
+        for k, (st, q, bi) in enumerate(self.plan):
+            en = self.plan[k + 1][0] if k + 1 < len(self.plan) else duration
+            path = None
+            for query in (q, self.beats[bi].get("visual"), self.story.get("visual"), "dark moody atmosphere"):
+                if not query:
+                    continue
+                try:
+                    path = footage.search(query, 1, used, rng)[0]
+                    break
+                except Exception as e:  # keep going with a fallback query
+                    print(f"  footage '{query}' failed: {e}", flush=True)
+            path = path or last_ok
+            last_ok = path
+            speed = 0.75 if bi == 0 and k == 0 else (1.15 if bi == len(self.beats) - 2 else 1.0)
+            self.shots.append((st, en, path, rng.random(), speed, bi))
         self.cards = []
         for b in self.beats:
             img = make_card(b["card"], self.th) if b.get("card") else None
@@ -118,6 +122,43 @@ class FootageRenderer:
         out[0]["start"] = 0.0
         for i, b in enumerate(out):
             b["end"] = out[i + 1]["start"] if i + 1 < len(out) else self.duration
+        return out
+
+    def _plan(self, duration):
+        """Cut points: every beat start, plus a cut the moment a filmable word is spoken
+        (boat, door, snow...). Returns [(start_time, search_query, beat_index)]."""
+        beat_of = lambda t: max([i for i, b in enumerate(self.beats) if t >= b["start"] - 1e-6] or [0])
+        events, last_q, last_t = [], None, -9.0
+        for w in self.words:
+            q = keyword_query(w["w"])
+            t = max(0.0, w["start"] - 0.10)
+            if not q or t - last_t < 1.1 or (q == last_q and t - last_t < 5.0):
+                continue
+            events.append((t, q))
+            last_q, last_t = q, t
+        cuts = {}
+        for bi, b in enumerate(self.beats):
+            st = 0.0 if bi == 0 else b["start"]
+            cuts[round(st, 2)] = (b.get("visual") or self.story.get("visual") or "dark moody atmosphere", bi)
+        for t, q in events:
+            near = [c for c in cuts if abs(c - t) < 0.9]
+            if near:  # a beat starts right here: let the spoken word decide the picture
+                c = near[0]
+                cuts[c] = (q, cuts[c][1])
+            else:
+                cuts[round(t, 2)] = (q, beat_of(t))
+        times = sorted(cuts)
+        plan = [(t, cuts[t][0], cuts[t][1]) for t in times]
+        out = []  # fill long gaps with extra shots so the picture never sits for more than ~3.2 s
+        for i, (t, q, bi) in enumerate(plan):
+            out.append((t, q, bi))
+            end = plan[i + 1][0] if i + 1 < len(plan) else duration
+            gap = end - t
+            if gap > 3.4:
+                n = int(gap // 2.2)
+                for k in range(1, n):
+                    ft = t + gap * k / n
+                    out.append((ft, self.beats[bi].get("visual") or q, bi))
         return out
 
     def cut_times(self):
