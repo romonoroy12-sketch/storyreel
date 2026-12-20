@@ -114,6 +114,7 @@ class FootageRenderer:
         self.hot = np.array(self.th["glow"], np.float32)
         self.cast = CartoonCast(story, words, duration, self.name)
         self.use_wisp = os.environ.get("STORY_WISP") == "1"
+        self.use_cast = os.environ.get("STORY_CAST") == "1"  # cartoon cast is off by default
 
     def _beats(self):
         out, idx = [], 0
@@ -228,7 +229,8 @@ class FootageRenderer:
                 draw_caption(fr, ch, t, th)
                 break
         # silent cartoon cast acts out the spoken words
-        self.cast.draw(fr, t)
+        if self.use_cast:
+            self.cast.draw(fr, t)
         if self.use_wisp:  # optional silent mascot (no lip-sync)
             blink = 0.0
             wx, wy, ws = 110, 1130, 0.7
