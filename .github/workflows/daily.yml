@@ -57,7 +57,12 @@ jobs:
             python -m storyreel daily
           fi
       - uses: actions/upload-artifact@v4
-        with: { name: reel, path: out/**/reel.mp4, retention-days: 7 }
+        with:
+          name: reel
+          path: |
+            out/**/reel.mp4
+            out/**/caption.txt
+          retention-days: 14
       - name: Save queue and post history
         run: |
           git config user.name "storyreel-bot"; git config user.email "bot@users.noreply.github.com"
