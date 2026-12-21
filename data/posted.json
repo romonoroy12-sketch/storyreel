@@ -6,5 +6,13 @@
   "category": "horror",
   "hook": "I live alone. So when someone knocked on my door at exactly three AM, I ignored it.",
   "time": "2026-12-20T19:05+05:30"
+ },
+ {
+  "id": "02-do-not-answer-the-night-shift",
+  "file": "02-do-not-answer-the-night-shift.json",
+  "title": "Do Not Answer The Night Shift",
+  "category": "horror",
+  "hook": "My first night at a gas station, the manager gave me one rule. Never serve the customer who comes at four AM.",
+  "time": "2026-12-21T19:19+05:30"
  }
 ]
