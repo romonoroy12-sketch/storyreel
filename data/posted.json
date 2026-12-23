@@ -22,5 +22,13 @@
   "category": "horror",
   "hook": "I woke up and found a new photo on my phone. It was me, asleep in my bed.",
   "time": "2026-12-22T19:17+05:30"
+ },
+ {
+  "id": "04-the-town-that-never-sleeps",
+  "file": "04-the-town-that-never-sleeps.json",
+  "title": "The Town That Never Sleeps",
+  "category": "horror",
+  "hook": "I drove into a small village at night. Every single window was lit, and every person was awake.",
+  "time": "2026-12-23T19:17+05:30"
  }
 ]
