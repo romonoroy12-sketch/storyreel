@@ -30,5 +30,13 @@
   "category": "horror",
   "hook": "I drove into a small village at night. Every single window was lit, and every person was awake.",
   "time": "2026-12-23T19:17+05:30"
+ },
+ {
+  "id": "05-the-baby-monitor",
+  "file": "05-the-baby-monitor.json",
+  "title": "The Baby Monitor",
+  "category": "horror",
+  "hook": "At two in the morning, the baby monitor crackled, and I heard someone singing softly.",
+  "time": "2026-12-24T19:17+05:30"
  }
 ]
