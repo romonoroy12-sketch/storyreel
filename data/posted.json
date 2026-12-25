@@ -38,5 +38,13 @@
   "category": "horror",
   "hook": "At two in the morning, the baby monitor crackled, and I heard someone singing softly.",
   "time": "2026-12-24T19:17+05:30"
+ },
+ {
+  "id": "06-the-elevator-floor-that-doesnt",
+  "file": "06-the-elevator-floor-that-doesnt.json",
+  "title": "The Elevator Floor That Doesn't Exist",
+  "category": "horror",
+  "hook": "I work on the twelfth floor. One night, the elevator stopped on a floor that does not exist.",
+  "time": "2026-12-25T19:11+05:30"
  }
 ]
